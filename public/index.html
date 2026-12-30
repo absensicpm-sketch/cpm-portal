@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CMP KONTROL SYSTEM</title>
+  <title>CPM CONTROL SYSTEM</title>
   <link rel="icon" type="image/png" href="./Logo%20CPM%20Transparan.png" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,12 +22,13 @@
       box-shadow: 0 10px 25px rgba(227, 6, 19, 0.22);
     }
     .cpm-btn-yellow {
-      background-color: #FFC107;
-      color: #1e293b;
+      background-color: #8f040d;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       transition: all 0.2s ease;
     }
     .cpm-btn-yellow:hover {
-      background-color: #e0a800;
+      background-color: #6e030a;
     }
   </style>
 </head>
@@ -36,7 +37,7 @@
   <!-- LOADING -->
   <div id="view-loading" class="text-center mx-auto my-auto">
     <div class="w-10 h-10 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-    <p class="text-sm text-slate-600">Memuat CMP KONTROL SYSTEM...</p>
+    <p class="text-sm text-slate-600">Memuat CPM CONTROL SYSTEM...</p>
   </div>
 
   <!-- 1. LOGIN VIEW (MERAH-KUNING + 2 TAB: STAF NIK & ADMIN GOOGLE) -->
@@ -44,10 +45,10 @@
     <img
       src="./Logo%20CPM%20Transparan.png"
       alt="Logo CPM"
-      class="w-28 h-28 sm:w-32 sm:h-32 object-contain mx-auto mb-2"
+      class="w-32 h-32 sm:w-32 sm:h-32 object-contain mx-auto mb-2"
     />
     <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-wide text-center mb-4">
-      CMP KONTROL SYSTEM
+      CPM CONTROL SYSTEM
     </h1>
 
     <div class="w-full cpm-card-red rounded-2xl p-5 sm:p-6">
@@ -82,7 +83,7 @@
             class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
         </div>
         <button type="submit" id="btn-login"
-          class="w-full cpm-btn-yellow font-bold py-2.5 rounded-lg text-sm shadow">
+          class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow">
           Masuk Aplikasi
         </button>
       </form>
