@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPM Management System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
+
+  <!-- LOADING -->
+  <div id="view-loading" class="text-center">
+    <div class="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+    <p class="text-sm text-slate-600">Memuat CPM Portal...</p>
+  </div>
+
+  <!-- 1. LOGIN VIEW (2 TAB: STAF NIK & ADMIN GOOGLE) -->
+  <div id="view-login" class="hidden w-full max-w-sm bg-white rounded-2xl shadow-lg p-6">
+    <div class="text-center mb-5">
+      <div class="w-14 h-14 bg-blue-600 text-white rounded-xl flex items-center justify-center text-xl font-bold mx-auto mb-3">
+        CPM
+      </div>
+      <h1 class="text-xl font-bold text-slate-900">CPM Management System</h1>
+      <p class="text-xs text-slate-500 mt-1">Pilih metode masuk sesuai peran Anda</p>
+    </div>
+
+    <!-- TAB SWITCHER -->
+    <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg mb-4">
+      <button type="button" id="tab-staff"
+        class="py-2 rounded-md text-xs font-semibold bg-white text-blue-600 shadow-sm transition">
+        Staf (NIK)
+      </button>
+      <button type="button" id="tab-admin"
+        class="py-2 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 transition">
+        Admin / Manager
+      </button>
+    </div>
+
+    <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200"></div>
+
+    <!-- FORM LOGIN STAF (NIK + PASSWORD) -->
+    <form id="form-login" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">NIK</label>
+        <input id="login-nik" type="text" required placeholder="Contoh: 1001"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Password / PIN</label>
+        <input id="login-pass" type="password" required placeholder="Masukkan password (default: 123456)"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button type="submit" id="btn-login"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+        Masuk sebagai Staf
+      </button>
+    </form>
+
+    <!-- PANEL LOGIN ADMIN / MANAGER (GOOGLE) -->
+    <div id="panel-google-login" class="hidden space-y-3 text-center">
+      <p class="text-xs text-slate-500">Khusus Admin, HRD, SPV/Manager, Finance, dan Dirut menggunakan akun Google yang terdaftar.</p>
+      <button type="button" id="btn-google-login"
+        class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold py-2.5 rounded-lg text-sm transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Masuk dengan Google</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. WAJIB GANTI PASSWORD VIEW -->
+  <div id="view-change-pass" class="hidden w-full max-w-sm bg-white rounded-2xl shadow-lg p-6">
+    <h2 class="text-lg font-bold text-slate-900 mb-1">Ganti Password Pertama Kali</h2>
+    <p class="text-xs text-slate-500 mb-4">
+      Demi keamanan, Anda wajib mengganti password default (<strong>123456</strong>) dengan password baru sebelum masuk ke dashboard.
+    </p>
+
+    <div id="cp-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200"></div>
+
+    <form id="form-change-pass" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (min. 6 karakter)</label>
+        <input id="cp-new" type="password" required minlength="6" placeholder="Tidak boleh 123456 atau NIK"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+        <input id="cp-confirm" type="password" required minlength="6" placeholder="Ulangi password baru"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button type="submit" id="btn-cp"
+        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+        Simpan & Masuk Dashboard
+      </button>
+    </form>
+  </div>
+
+  <!-- 3. DASHBOARD VIEW -->
+  <div id="view-dashboard" class="hidden w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden">
+    <div class="bg-blue-600 text-white p-5 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs text-blue-100">Selamat datang,</p>
+        <h2 id="dash-nama" class="text-lg font-bold">-</h2>
+        <p id="dash-meta" class="text-xs text-blue-100 mt-0.5">-</p>
+      </div>
+      <button id="btn-logout" class="bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+        Keluar
+      </button>
+    </div>
+
+    <div class="p-5 space-y-5">
+      <!-- KARTU POSISI PENUGASAN (CLIENTS & AREAS) -->
+      <div class="bg-blue-50 border border-blue-100 rounded-xl p-3.5">
+        <p class="text-[11px] font-semibold text-blue-600 uppercase tracking-wide">Posisi Penugasan Anda</p>
+        <div class="mt-1.5 grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="text-slate-500 block">Client</span>
+            <span id="dash-client" class="font-bold text-slate-900">-</span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">Area</span>
+            <span id="dash-area" class="font-bold text-slate-900">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU UTAMA (STAFF & ALL) -->
+      <div class="grid grid-cols-2 gap-3">
+        <button class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition">
+          <div class="text-sm font-bold text-slate-800">Absensi</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Masuk / Pulang</div>
+        </button>
+        <button class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 text-left transition">
+          <div class="text-sm font-bold text-slate-800">Laporan</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Operasional cabang</div>
+        </button>
+      </div>
+
+      <!-- PANEL KHUSUS ADMIN / HRD / DIRUT / FINANCE -->
+      <div id="admin-panel" class="hidden border-t border-slate-200 pt-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">+ Tambah Pegawai Baru</h3>
+        <p class="text-[11px] text-slate-500 mb-3">Password awal otomatis diset ke <strong>123456</strong> (wajib ganti saat login pertama).</p>
+        <div id="add-emp-msg" class="hidden mb-3 p-2.5 rounded-lg text-xs"></div>
+        <form id="form-add-emp" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="emp-nik" type="text" required placeholder="NIK"
+              class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <select id="emp-role" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="staff">Staff (Cleaning / Security)</option>
+              <option value="spv">SPV / Kepala Cabang</option>
+              <option value="admin">Admin / HRD</option>
+              <option value="finance">Finance</option>
+              <option value="dirut">Dirut</option>
+            </select>
+          </div>
+          <input id="emp-nama" type="text" required placeholder="Nama Lengkap"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="emp-client" required class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="">Memuat client...</option>
+            </select>
+            <select id="emp-area" required class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="">Memuat area...</option>
+            </select>
+          </div>
+          <button type="submit" id="btn-add-emp"
+            class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs transition">
+            Simpan Pegawai
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      updatePassword,
+      createUserWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocs,
+      collection,
+      setDoc,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJDx_jjP8zVUPWCR28wjTR1r73w5Fc-zU",
+      authDomain: "cpm-management-system.firebaseapp.com",
+      projectId: "cpm-management-system",
+      storageBucket: "cpm-management-system.firebasestorage.app",
+      messagingSenderId: "589950401098",
+      appId: "1:589950401098:web:2d379edf9c1d4ab06d44b3",
+      measurementId: "G-JKWEBK4CYT"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Secondary app khusus agar Admin bisa tambah pegawai tanpa logout
+    const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    const INTERNAL_DOMAIN = "@cpm.my.id";
+    const DEFAULT_STAFF_PASSWORD = "123456";
+    const nikToEmail = (nik) => `${nik.trim().toLowerCase()}${INTERNAL_DOMAIN}`;
+
+    let currentProfile = null;
+    let masterLoaded = false;
+
+    const showView = (id) => {
+      ["view-loading", "view-login", "view-change-pass", "view-dashboard"].forEach((v) => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    };
+
+    // SWITCH TAB LOGIN
+    const tabStaff = document.getElementById("tab-staff");
+    const tabAdmin = document.getElementById("tab-admin");
+    const formLogin = document.getElementById("form-login");
+    const panelGoogle = document.getElementById("panel-google-login");
+    const loginError = document.getElementById("login-error");
+
+    tabStaff.addEventListener("click", () => {
+      loginError.classList.add("hidden");
+      formLogin.classList.remove("hidden");
+      panelGoogle.classList.add("hidden");
+      tabStaff.className = "py-2 rounded-md text-xs font-semibold bg-white text-blue-600 shadow-sm transition";
+      tabAdmin.className = "py-2 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 transition";
+    });
+
+    tabAdmin.addEventListener("click", () => {
+      loginError.classList.add("hidden");
+      formLogin.classList.add("hidden");
+      panelGoogle.classList.remove("hidden");
+      tabAdmin.className = "py-2 rounded-md text-xs font-semibold bg-white text-blue-600 shadow-sm transition";
+      tabStaff.className = "py-2 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-700 transition";
+    });
+
+    // AMBIL NAMA CLIENT & AREA DARI FIRESTORE
+    async function loadAssignmentLabel(profile) {
+      let clientLabel = profile.cabang || "-";
+      let areaLabel = profile.area || "-";
+
+      if (profile.clientId) {
+        const cSnap = await getDoc(doc(db, "clients", profile.clientId));
+        if (cSnap.exists()) {
+          clientLabel = cSnap.data().name || cSnap.data().nama || profile.clientId;
+        }
+      }
+      if (profile.areaId) {
+        const aSnap = await getDoc(doc(db, "areas", profile.areaId));
+        if (aSnap.exists()) {
+          areaLabel = aSnap.data().name || aSnap.data().nama || profile.areaId;
+        }
+      }
+      return { clientLabel, areaLabel };
+    }
+
+    // MUAT DROPDOWN CLIENTS & AREAS UNTUK ADMIN
+    async function loadMasterDropdowns() {
+      if (masterLoaded) return;
+      try {
+        const [clientsSnap, areasSnap] = await Promise.all([
+          getDocs(collection(db, "clients")),
+          getDocs(collection(db, "areas"))
+        ]);
+
+        const selClient = document.getElementById("emp-client");
+        selClient.innerHTML = `<option value="">-- Pilih Client --</option>`;
+        clientsSnap.forEach((d) => {
+          const data = d.data();
+          const label = data.name || data.nama || d.id;
+          selClient.innerHTML += `<option value="${d.id}">${label}</option>`;
+        });
+
+        const selArea = document.getElementById("emp-area");
+        selArea.innerHTML = `<option value="">-- Pilih Area --</option>`;
+        areasSnap.forEach((d) => {
+          const data = d.data();
+          const label = data.name || data.nama || d.id;
+          selArea.innerHTML += `<option value="${d.id}">${label}</option>`;
+        });
+
+        masterLoaded = true;
+      } catch (err) {
+        console.error("Gagal memuat master clients/areas:", err);
+      }
+    }
+
+    // CEK STATUS LOGIN
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentProfile = null;
+        showView("view-login");
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!snap.exists()) {
+          alert("Profil pengguna belum terdaftar di database.");
+          await signOut(auth);
+          return;
+        }
+        const profile = snap.data();
+        currentProfile = profile;
+
+        if (profile.status_aktif === false) {
+          alert("Akun Anda dinonaktifkan. Hubungi Admin/HRD.");
+          await signOut(auth);
+          return;
+        }
+
+        if (profile.mustChangePin === true) {
+          showView("view-change-pass");
+          return;
+        }
+
+        const { clientLabel, areaLabel } = await loadAssignmentLabel(profile);
+
+        document.getElementById("dash-nama").textContent = profile.nama || user.displayName || "-";
+        document.getElementById("dash-meta").textContent =
+          `${profile.nik ? `NIK: ${profile.nik} • ` : ""}${String(profile.role).toUpperCase()}`;
+        document.getElementById("dash-client").textContent = clientLabel;
+        document.getElementById("dash-area").textContent = areaLabel;
+
+        const isAdminRole = ["admin", "dirut", "finance"].includes(profile.role);
+        document.getElementById("admin-panel").classList.toggle("hidden", !isAdminRole);
+        if (isAdminRole) {
+          loadMasterDropdowns();
+        }
+
+        showView("view-dashboard");
+      } catch (err) {
+        console.error(err);
+        showView("view-login");
+      }
+    });
+
+    // LOGIN STAF (NIK + PASSWORD)
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-login");
+      loginError.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      const nik = document.getElementById("login-nik").value.trim();
+      const pass = document.getElementById("login-pass").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, nikToEmail(nik), pass);
+      } catch (err) {
+        loginError.textContent = "NIK atau Password salah.";
+        loginError.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk sebagai Staf";
+      }
+    });
+
+    // LOGIN ADMIN / MANAGER (GOOGLE)
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-google-login");
+      loginError.classList.add("hidden");
+      btn.disabled = true;
+
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        if (!snap.exists() || snap.data().status_aktif === false) {
+          await signOut(auth);
+          loginError.textContent = "Akun Google ini belum terdaftar atau dinonaktifkan.";
+          loginError.classList.remove("hidden");
+          return;
+        }
+        const role = snap.data().role;
+        if (!["admin", "spv", "finance", "dirut", "manager"].includes(role)) {
+          await signOut(auth);
+          loginError.textContent = "Akun ini bukan Admin/Manager. Silakan login di tab Staf (NIK).";
+          loginError.classList.remove("hidden");
+        }
+      } catch (err) {
+        loginError.textContent = "Login Google gagal atau dibatalkan.";
+        loginError.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // GANTI PASSWORD PERTAMA KALI (BLOKIR 123456 & NIK)
+    document.getElementById("form-change-pass").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("cp-error");
+      const btn = document.getElementById("btn-cp");
+      errBox.classList.add("hidden");
+
+      const newPass = document.getElementById("cp-new").value.trim();
+      const confirmPass = document.getElementById("cp-confirm").value.trim();
+
+      if (newPass === DEFAULT_STAFF_PASSWORD) {
+        errBox.textContent = "Password baru tidak boleh sama dengan password default (123456).";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (newPass.length < 6) {
+        errBox.textContent = "Password baru minimal 6 karakter.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (currentProfile?.nik && newPass === String(currentProfile.nik).trim()) {
+        errBox.textContent = "Password baru tidak boleh sama dengan NIK.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errBox.textContent = "Konfirmasi password tidak cocok.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      try {
+        const user = auth.currentUser;
+        await updatePassword(user, newPass);
+        await updateDoc(doc(db, "users", user.uid), {
+          mustChangePin: false,
+          updatedAt: serverTimestamp()
+        });
+        window.location.reload();
+      } catch (err) {
+        errBox.textContent = "Gagal mengganti password: " + err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan & Masuk Dashboard";
+      }
+    });
+
+    // LOGOUT
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    // TAMBAH PEGAWAI BARU (ADMIN) — PASSWORD OTOMATIS 123456
+    document.getElementById("form-add-emp").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgBox = document.getElementById("add-emp-msg");
+      const btn = document.getElementById("btn-add-emp");
+      msgBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const nik = document.getElementById("emp-nik").value.trim();
+      const nama = document.getElementById("emp-nama").value.trim();
+      const role = document.getElementById("emp-role").value;
+      const clientSel = document.getElementById("emp-client");
+      const areaSel = document.getElementById("emp-area");
+      const clientId = clientSel.value;
+      const areaId = areaSel.value;
+      const cabangText = clientSel.options[clientSel.selectedIndex]?.text || "";
+
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          secondaryAuth,
+          nikToEmail(nik),
+          DEFAULT_STAFF_PASSWORD
+        );
+        await setDoc(doc(db, "users", cred.user.uid), {
+          nik,
+          nama,
+          role,
+          clientId,
+          areaId,
+          cabang: cabangText,
+          mustChangePin: true,
+          status_aktif: true,
+          createdAt: serverTimestamp()
+        });
+        await signOut(secondaryAuth);
+
+        msgBox.className = "mb-3 p-2.5 rounded-lg text-xs bg-emerald-50 text-emerald-700 border border-emerald-200";
+        msgBox.textContent = `Berhasil! ${nama} (NIK: ${nik}) siap login dengan password default 123456.`;
+        msgBox.classList.remove("hidden");
+        document.getElementById("form-add-emp").reset();
+      } catch (err) {
+        msgBox.className = "mb-3 p-2.5 rounded-lg text-xs bg-red-50 text-red-700 border border-red-200";
+        msgBox.textContent = "Gagal: " + err.message;
+        msgBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pegawai";
+      }
+    });
+  </script>
+</body>
+</html>
