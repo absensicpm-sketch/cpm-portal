@@ -6,8 +6,42 @@
   <title>CPM Management System</title>
   <link rel="icon" type="image/png" href="./Logo%20CPM%20Transparan.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      background-color: #f1f5f9;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    #view-login,
+    #view-change-pass,
+    #view-dashboard,
+    #view-loading {
+      margin-inline: auto;
+    }
+    .cpm-logo {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 12px auto;
+    }
+    @media (min-width: 640px) {
+      .cpm-logo {
+        width: 128px;
+        height: 128px;
+      }
+    }
+  </style>
 </head>
-<class="bg-slate-100 min-h-screen flex flex-col items-center justify-center px-3 py-6 sm:p-6 font-sans text-slate-800">
+<body class="font-sans text-slate-800">
 
   <!-- LOADING -->
   <div id="view-loading" class="text-center">
@@ -19,10 +53,10 @@
   <div id="view-login" class="hidden w-full max-w-sm bg-white rounded-2xl shadow-lg p-5 sm:p-6">
     <div class="text-center mb-5">
       <img
-        src="./Logo%20CPM%20Transparan.png"
-        alt="Logo CPM"
-        class="w-32 h-32 sm:w-32 sm:h-32 object-contain mx-auto mb-3"
-      />
+  src="./Logo%20CPM%20Transparan.png"
+  alt="Logo CPM"
+  class="cpm-logo"
+/>
       <h1 class="text-xl font-bold text-slate-900">CPM Management System</h1>
       <p class="text-xs text-slate-500 mt-1">Pilih metode masuk sesuai peran Anda</p>
     </div>
