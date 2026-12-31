@@ -924,14 +924,15 @@
           const lng = pos.coords.longitude;
           const accuracyMeters = Math.round(pos.coords.accuracy || 0);
 
-          const areaLat = Number(currentAreaData?.lat ?? currentAreaData?.latitude);
-          const areaLng = Number(currentAreaData?.lng ?? currentAreaData?.longitude);
-          const radiusMeters = Number(currentAreaData?.radiusMeters) > 0
-            ? Number(currentAreaData.radiusMeters)
-            : DEFAULT_RADIUS_METERS;
-          const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters) > radiusMeters
-            ? Number(currentAreaData.maxOutOfRadiusMeters)
-            : YELLOW_MAX_METERS;
+          const geofence = currentAreaData?.geofence || {};
+const areaLat = Number(currentAreaData?.lat ?? currentAreaData?.latitude ?? geofence.lat);
+const areaLng = Number(currentAreaData?.lng ?? currentAreaData?.longitude ?? geofence.lng);
+const radiusMeters = Number(currentAreaData?.radiusMeters ?? geofence.radiusMeters) > 0
+  ? Number(currentAreaData?.radiusMeters ?? geofence.radiusMeters)
+  : DEFAULT_RADIUS_METERS;
+const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence.maxOutOfRadiusMeters) > radiusMeters
+  ? Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence.maxOutOfRadiusMeters)
+  : YELLOW_MAX_METERS;
 
           gpsState = {
             ok: true,
