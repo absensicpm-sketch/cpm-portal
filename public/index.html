@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="./Logo%20CPM%20Transparan.png" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
     html, body {
       margin: 0;
@@ -34,9 +35,14 @@
       background: linear-gradient(
         to top,
         rgba(255, 255, 255, 0.96) 0%,
-        rgba(255, 255, 255, 0.88) 58%,
+        rgba(255, 255, 255, 0.84) 55%,
         rgba(255, 255, 255, 0) 100%
       );
+    }
+    #rep-qr-reader {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
     }
   </style>
 </head>
@@ -80,7 +86,7 @@
       <form id="form-login" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-white mb-1">NIK</label>
-          <input id="login-nik" type="text" required placeholder="Masukkan NIK (contoh: 1001)"
+          <input id="login-nik" type="text" required placeholder="Masukkan NIK (contoh: 9002)"
             class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
         </div>
         <div>
@@ -184,7 +190,7 @@
         <button type="button" id="btn-open-report"
           class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
           <div class="text-sm font-bold text-slate-800">Laporan</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">Cleaning / Ops</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Inspeksi Cleaning</div>
         </button>
       </div>
 
@@ -239,22 +245,22 @@
             class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-xs"></textarea>
         </div>
 
-        <!-- BINGKAI KAMERA DEPAN + WATERMARK GRADASI PUTIH TANPA KOTAK -->
+        <!-- BINGKAI KAMERA DEPAN + WATERMARK PROPORSIONAL GRADASI PUTIH -->
         <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
           <video id="att-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
           <canvas id="att-canvas" class="hidden"></canvas>
 
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-10 pb-3 px-3 wm-grad-white">
-            <div class="flex items-center gap-3">
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
+            <div class="flex items-center gap-2">
               <img
                 src="./Logo%20CPM%20Transparan.png"
                 alt="Logo CPM"
-                class="w-16 h-16 object-contain shrink-0"
+                class="w-11 h-11 object-contain shrink-0"
               />
-              <div class="min-w-0 flex-1 leading-tight">
-                <div id="wm-clock" class="text-2xl font-bold tracking-tight text-[#B90510]">--:--:--</div>
-                <div id="wm-date" class="text-[11px] font-semibold text-slate-900 mt-0.5">-</div>
-                <div id="wm-location" class="text-[10px] font-medium text-slate-700 leading-snug line-clamp-2 mt-0.5">
+              <div class="min-w-0 flex-1 leading-none">
+                <div id="wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
+                <div id="wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
+                <div id="wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">
                   Lokasi: Memuat GPS...
                 </div>
               </div>
@@ -268,12 +274,12 @@
         </button>
       </div>
 
-      <!-- MODUL FORM LAPORAN CLEANING -->
+      <!-- MODUL FORM LAPORAN CLEANING (3 TEMPLATE CHECKLIST DINAMIS) -->
       <div id="report-panel" class="hidden border-t border-slate-200 pt-4 space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Form Laporan Cleaning</h3>
-            <p class="text-[11px] text-slate-500">Dokumentasi area, toilet, atau temuan operasional.</p>
+            <h3 class="text-sm font-bold text-slate-900">Inspeksi &amp; Laporan Cleaning</h3>
+            <p class="text-[11px] text-slate-500">Pilih kategori, periksa item checklist, lalu ambil foto bukti.</p>
           </div>
           <button type="button" id="btn-close-report" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
             Kembali
@@ -282,37 +288,67 @@
 
         <div id="rep-banner" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
 
+        <!-- KATEGORI & SUB-AREA -->
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jenis Laporan</label>
-            <select id="rep-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-              <option value="Inspeksi Toilet">Inspeksi Toilet</option>
-              <option value="Pembersihan Area">Pembersihan Area</option>
-              <option value="Temuan / Perbaikan">Temuan / Perbaikan</option>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kategori Inspeksi</label>
+            <select id="rep-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="Toilet">Toilet (8 Item)</option>
+              <option value="Area Umum">Area Umum (Lobby / Floor)</option>
+              <option value="Ruangan">Ruangan (Tamu / Kerja)</option>
             </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kondisi</label>
-            <select id="rep-condition" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-              <option value="Bersih & Layak">Bersih &amp; Layak</option>
-              <option value="Perlu Tindak Lanjut">Perlu Tindak Lanjut</option>
-              <option value="Darurat">Darurat</option>
+          <div id="rep-subarea-box">
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sub-Area</label>
+            <select id="rep-subarea" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="Lobby">Lobby</option>
+              <option value="Floor / Hall">Floor / Hall</option>
+              <option value="Koridor">Koridor</option>
             </select>
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Titik / Ruangan (Wajib)</label>
-          <input id="rep-spot" type="text" placeholder="Contoh: Toilet Lantai 1 / Lobby Utama"
-            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+        <!-- SCAN QR OPSIONAL + NAMA TITIK / RUANGAN -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-[11px] font-semibold text-slate-700">Titik / Nama Ruangan (Wajib)</label>
+            <button type="button" id="btn-toggle-qr-rep"
+              class="text-[11px] font-semibold text-[#E30613] hover:underline">
+              Scan QR Titik
+            </button>
+          </div>
+          <input id="rep-spot" type="text" placeholder="Contoh: Toilet Lantai 1 / Ruang Kerja Direktur"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          <div id="rep-qr-box" class="hidden pt-1 text-center space-y-2">
+            <div id="rep-qr-reader"></div>
+            <button type="button" id="btn-close-qr-rep"
+              class="px-3 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-semibold">
+              Tutup QR Scanner
+            </button>
+          </div>
         </div>
 
+        <!-- CHECKLIST DINAMIS PER KATEGORI -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-800">Daftar Pemeriksaan</span>
+            <span id="rep-checklist-summary" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+              Semua Normal
+            </span>
+          </div>
+          <div id="rep-checklist-container" class="space-y-2"></div>
+        </div>
+
+        <!-- CATATAN LAPANGAN -->
         <div>
-          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Singkat (Opsional)</label>
-          <textarea id="rep-notes" rows="2" placeholder="Contoh: Lantai sudah dipel, sabun & tisu penuh."
+          <label id="rep-notes-label" class="block text-[11px] font-semibold text-slate-700 mb-1">
+            Catatan Lapangan (Opsional)
+          </label>
+          <textarea id="rep-notes" rows="2" placeholder="Contoh: Kondisi aman / tuliskan rincian jika ada item bermasalah."
             class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
         </div>
 
+        <!-- KAMERA BUKTI LAPORAN -->
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-700">Kamera Bukti Laporan</span>
           <button type="button" id="btn-toggle-rep-camera"
@@ -325,17 +361,17 @@
           <video id="rep-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <canvas id="rep-canvas" class="hidden"></canvas>
 
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-10 pb-3 px-3 wm-grad-white">
-            <div class="flex items-center gap-3">
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
+            <div class="flex items-center gap-2">
               <img
                 src="./Logo%20CPM%20Transparan.png"
                 alt="Logo CPM"
-                class="w-16 h-16 object-contain shrink-0"
+                class="w-11 h-11 object-contain shrink-0"
               />
-              <div class="min-w-0 flex-1 leading-tight">
-                <div id="rep-wm-clock" class="text-2xl font-bold tracking-tight text-[#B90510]">--:--:--</div>
-                <div id="rep-wm-date" class="text-[11px] font-semibold text-slate-900 mt-0.5">-</div>
-                <div id="rep-wm-location" class="text-[10px] font-medium text-slate-700 leading-snug line-clamp-2 mt-0.5">
+              <div class="min-w-0 flex-1 leading-none">
+                <div id="rep-wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
+                <div id="rep-wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
+                <div id="rep-wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">
                   Lokasi: Memuat GPS...
                 </div>
               </div>
@@ -345,11 +381,11 @@
 
         <button type="button" id="btn-submit-report"
           class="w-full bg-[#E30613] hover:bg-[#b80510] text-white font-bold py-3 rounded-xl text-sm transition shadow">
-          Kirim Laporan Cleaning
+          Tinjau &amp; Kirim Laporan
         </button>
       </div>
 
-      <!-- DASHBOARD RIWAYAT TERPISAH (ABSENSI & LAPORAN) -->
+      <!-- DASHBOARD RIWAYAT TERPISAH -->
       <div id="history-panel" class="hidden border-t border-slate-200 pt-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -418,14 +454,14 @@
     </div>
   </div>
 
-  <!-- MODAL 1: RINGKASAN KONFIRMASI (ABSENSI & LAPORAN) -->
+  <!-- MODAL 1: RINGKASAN KONFIRMASI -->
   <div id="modal-confirm-att" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
         <h3 id="confirm-title" class="text-sm font-bold">Ringkasan Absensi</h3>
         <span id="confirm-type-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded bg-[#E30613]">MASUK</span>
       </div>
-      <div class="p-4 space-y-3 text-xs">
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
         <img id="confirm-photo-preview" alt="Preview" class="w-full aspect-[3/4] object-cover rounded-2xl border border-slate-200" />
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <div class="flex justify-between gap-2">
@@ -440,10 +476,7 @@
             <span class="text-slate-500">Penempatan</span>
             <span id="confirm-placement" class="font-semibold text-slate-900 text-right">-</span>
           </div>
-          <div id="confirm-extra-row" class="hidden flex justify-between gap-2">
-            <span id="confirm-extra-label" class="text-slate-500">Detail</span>
-            <span id="confirm-extra-val" class="font-semibold text-slate-900 text-right">-</span>
-          </div>
+          <div id="confirm-extra-box" class="hidden border-t border-slate-200 pt-2 space-y-1"></div>
           <div class="flex justify-between gap-2">
             <span class="text-slate-500">Lokasi GPS</span>
             <span id="confirm-location" class="font-semibold text-slate-900 text-right">-</span>
@@ -463,7 +496,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: UCAPAN BERHASIL -->
+  <!-- MODAL 2: UCAPAN BERHASIL (FORMAL KORPORAT) -->
   <div id="modal-success-att" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
       <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">
@@ -531,6 +564,35 @@
     const DEFAULT_RADIUS_METERS = 50;
     const YELLOW_MAX_METERS = 200;
 
+    const CHECKLIST_TEMPLATES = {
+      "Toilet": [
+        { key: "lantai", label: "1. Kondisi Lantai", normal: "Kering / Bersih", options: ["Kering / Bersih", "Basah / Kotor"] },
+        { key: "wastafel", label: "2. Wastafel & Cermin", normal: "Bersih", options: ["Bersih", "Kotor"] },
+        { key: "sabun", label: "3. Sabun & Tisu", normal: "Lengkap", options: ["Lengkap", "Habis"] },
+        { key: "aroma", label: "4. Kondisi Aroma", normal: "Wangi / Netral", options: ["Wangi / Netral", "Bau"] },
+        { key: "closet", label: "5. Closet & Urinal", normal: "Bersih & Lancar", options: ["Bersih & Lancar", "Kotor / Mampet"] },
+        { key: "sampah", label: "6. Tempat Sampah", normal: "Kosong / Rapi", options: ["Kosong / Rapi", "Penuh / Kotor"] },
+        { key: "plafon", label: "7. Kondisi Plafon", normal: "Bersih / Aman", options: ["Bersih / Aman", "Bocor / Berjamur"] },
+        { key: "lampu", label: "8. Penerangan Lampu", normal: "Terang / Nyala", options: ["Terang / Nyala", "Mati / Redup"] }
+      ],
+      "Area Umum": [
+        { key: "lantai", label: "1. Lantai Area Publik", normal: "Bersih & Kering", options: ["Bersih & Kering", "Kotor / Bernoda"] },
+        { key: "kaca", label: "2. Kaca, Pintu & Dinding", normal: "Bersih", options: ["Bersih", "Berdebu / Bernoda"] },
+        { key: "fasilitas", label: "3. Fasilitas / Railing / Lift", normal: "Layak & Bersih", options: ["Layak & Bersih", "Perlu Perbaikan"] },
+        { key: "sampah", label: "4. Tempat Sampah", normal: "Kosong / Rapi", options: ["Kosong / Rapi", "Penuh"] },
+        { key: "aroma", label: "5. Sirkulasi & Aroma", normal: "Segar / Netral", options: ["Segar / Netral", "Kurang Nyaman"] },
+        { key: "lampu", label: "6. Pencahayaan & Plafon", normal: "Terang & Aman", options: ["Terang & Aman", "Redup / Bermasalah"] }
+      ],
+      "Ruangan": [
+        { key: "lantai", label: "1. Lantai / Karpet Ruangan", normal: "Bersih & Rapi", options: ["Bersih & Rapi", "Kotor / Berdebu"] },
+        { key: "permukaan", label: "2. Meja, Kursi & Permukaan", normal: "Bersih", options: ["Bersih", "Berdebu / Bernoda"] },
+        { key: "kaca", label: "3. Kaca, Jendela & Partisi", normal: "Bersih", options: ["Bersih", "Bernoda"] },
+        { key: "sampah", label: "4. Tempat Sampah Ruangan", normal: "Kosong", options: ["Kosong", "Penuh"] },
+        { key: "suhu", label: "5. Aroma & Kenyamanan AC", normal: "Nyaman", options: ["Nyaman", "Kurang Sejuk / Bau"] },
+        { key: "lampu", label: "6. Pencahayaan & Plafon", normal: "Terang & Aman", options: ["Terang & Aman", "Redup / Bermasalah"] }
+      ]
+    };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -551,6 +613,9 @@
 
     let selectedAttType = "IN";
     let repFacingMode = "environment";
+    let repQrScanner = null;
+    let checklistState = {};
+
     let gpsState = {
       ok: false,
       lat: null,
@@ -567,7 +632,6 @@
     };
 
     let cameraStream = null;
-    let activeCameraMode = null; // "attendance" | "report" | null
     let clockInterval = null;
     let pendingDraft = null;
     let logoImgCache = null;
@@ -632,6 +696,100 @@
         clockInterval = null;
       }
     }
+
+    // RENDER CHECKLIST DINAMIS
+    function renderChecklist(category) {
+      const items = CHECKLIST_TEMPLATES[category] || CHECKLIST_TEMPLATES["Toilet"];
+      checklistState = {};
+      const container = document.getElementById("rep-checklist-container");
+      container.innerHTML = "";
+
+      items.forEach((item) => {
+        checklistState[item.key] = item.normal;
+        const row = document.createElement("div");
+        row.className = "bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <span class="text-[11px] font-semibold text-slate-800">${escapeHtml(item.label)}</span>
+          <select data-key="${escapeHtml(item.key)}"
+            class="rep-check-select px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold shrink-0">
+            ${item.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("")}
+          </select>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll(".rep-check-select").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          checklistState[sel.dataset.key] = sel.value;
+          updateChecklistSummary();
+        });
+      });
+
+      updateChecklistSummary();
+    }
+
+    function getChecklistIssues(category) {
+      const items = CHECKLIST_TEMPLATES[category] || CHECKLIST_TEMPLATES["Toilet"];
+      return items.filter((item) => checklistState[item.key] && checklistState[item.key] !== item.normal);
+    }
+
+    function updateChecklistSummary() {
+      const category = document.getElementById("rep-category").value;
+      const issues = getChecklistIssues(category);
+      const badge = document.getElementById("rep-checklist-summary");
+      const notesLabel = document.getElementById("rep-notes-label");
+      const notesInput = document.getElementById("rep-notes");
+
+      if (issues.length === 0) {
+        badge.textContent = "Semua Normal";
+        badge.className = "text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded";
+        notesLabel.textContent = "Catatan Lapangan (Opsional)";
+        notesInput.placeholder = "Contoh: Kondisi aman / tuliskan rincian jika ada item bermasalah.";
+      } else {
+        badge.textContent = `${issues.length} Perlu Tindak Lanjut`;
+        badge.className = "text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded";
+        notesLabel.textContent = "Catatan Lapangan (Wajib diisi karena ada temuan)";
+        notesInput.placeholder = "Jelaskan temuan & tindakan perbaikan yang dilakukan...";
+      }
+    }
+
+    // QR SCANNER OPSIONAL UNTUK LAPORAN
+    async function stopReportQr() {
+      if (repQrScanner && repQrScanner.isScanning) {
+        try { await repQrScanner.stop(); } catch {}
+      }
+      document.getElementById("rep-qr-box").classList.add("hidden");
+    }
+
+    document.getElementById("btn-toggle-qr-rep").addEventListener("click", async () => {
+      stopCamera();
+      const box = document.getElementById("rep-qr-box");
+      box.classList.remove("hidden");
+      if (!repQrScanner) {
+        repQrScanner = new Html5Qrcode("rep-qr-reader");
+      }
+      try {
+        await repQrScanner.start(
+          { facingMode: "environment" },
+          { fps: 12, qrbox: { width: 220, height: 140 } },
+          async (decodedText) => {
+            document.getElementById("rep-spot").value = decodedText.trim();
+            await stopReportQr();
+            await startCamera("report", repFacingMode);
+          },
+          () => {}
+        );
+      } catch {
+        setBanner("rep-banner", "err", "Gagal membuka QR scanner. Silakan isi nama titik secara manual.");
+        await stopReportQr();
+        await startCamera("report", repFacingMode);
+      }
+    });
+
+    document.getElementById("btn-close-qr-rep").addEventListener("click", async () => {
+      await stopReportQr();
+      await startCamera("report", repFacingMode);
+    });
 
     // LOGIN TABS
     const tabStaff = document.getElementById("tab-staff");
@@ -714,7 +872,6 @@
       return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    // Pertahankan nama tempat/jalan + kabupaten/kota + koordinat
     async function resolveLocationInfo(lat, lng) {
       const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
       const fallbackLine1 = currentAssignmentLabels.areaLabel || "Area CPM";
@@ -861,7 +1018,6 @@
 
     async function startCamera(mode, facingMode) {
       stopCamera();
-      activeCameraMode = mode;
       const videoId = mode === "report" ? "rep-video" : "att-video";
       const video = document.getElementById(videoId);
       const isFront = facingMode === "user";
@@ -890,7 +1046,6 @@
         cameraStream.getTracks().forEach((t) => t.stop());
         cameraStream = null;
       }
-      activeCameraMode = null;
     }
 
     function loadLogoImage() {
@@ -929,7 +1084,6 @@
       return lines;
     }
 
-    // Watermark gradasi putih tanpa kotak, tinggi logo setara blok teks
     async function capturePhotoWithWatermark(mode, facingMode, now) {
       const isReport = mode === "report";
       const video = document.getElementById(isReport ? "rep-video" : "att-video");
@@ -1084,11 +1238,16 @@
         const rows = [];
         snap.forEach((d) => {
           const x = d.data();
+          const issueCount = Number(x.issueCount || 0);
+          const statusBadge = issueCount === 0
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">NORMAL</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${issueCount} TEMUAN</span>`;
+          const subText = x.subArea ? ` (${escapeHtml(x.subArea)})` : "";
           rows.push(
             `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-slate-900">${escapeHtml(x.category || "Laporan")} • ${escapeHtml(x.spot || "-")}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">${escapeHtml(x.condition || "-")}</span>
+                <span class="font-bold text-slate-900">${escapeHtml(x.category || "Laporan")}${subText} • ${escapeHtml(x.spot || "-")}</span>
+                ${statusBadge}
               </div>
               <div class="text-[11px] text-slate-600">${escapeHtml(x.clientTimestamp || "-")}</div>
               <div class="text-[11px] text-slate-500 leading-snug">${escapeHtml(x.locationLabel || x.areaName || "-")}</div>
@@ -1103,7 +1262,8 @@
       }
     }
 
-    function hideAllSubPanels() {
+    async function hideAllSubPanels() {
+      await stopReportQr();
       stopCamera();
       document.getElementById("attendance-panel").classList.add("hidden");
       document.getElementById("report-panel").classList.add("hidden");
@@ -1112,7 +1272,7 @@
 
     // NAVIGASI
     document.getElementById("btn-open-attendance").addEventListener("click", async () => {
-      hideAllSubPanels();
+      await hideAllSubPanels();
       document.getElementById("attendance-panel").classList.remove("hidden");
 
       const role = currentProfile?.role || "cleaning";
@@ -1126,10 +1286,19 @@
     });
 
     document.getElementById("btn-open-report").addEventListener("click", async () => {
-      hideAllSubPanels();
+      await hideAllSubPanels();
       document.getElementById("report-panel").classList.remove("hidden");
+      const cat = document.getElementById("rep-category").value;
+      document.getElementById("rep-subarea-box").classList.toggle("hidden", cat !== "Area Umum");
+      renderChecklist(cat);
       refreshGps();
       await startCamera("report", repFacingMode);
+    });
+
+    document.getElementById("rep-category").addEventListener("change", (e) => {
+      const cat = e.target.value;
+      document.getElementById("rep-subarea-box").classList.toggle("hidden", cat !== "Area Umum");
+      renderChecklist(cat);
     });
 
     document.getElementById("btn-toggle-rep-camera").addEventListener("click", async () => {
@@ -1138,7 +1307,7 @@
     });
 
     document.getElementById("btn-open-history").addEventListener("click", async () => {
-      hideAllSubPanels();
+      await hideAllSubPanels();
       document.getElementById("history-panel").classList.remove("hidden");
       await Promise.all([loadAttendanceHistory(), loadReportHistory()]);
     });
@@ -1192,19 +1361,30 @@
         `${currentAssignmentLabels.clientLabel} • ${currentAssignmentLabels.areaLabel}`;
       document.getElementById("confirm-location").textContent = gpsState.locationLabel || "-";
 
-      const extraRow = document.getElementById("confirm-extra-row");
+      const extraBox = document.getElementById("confirm-extra-box");
       if (draft.kind === "report") {
-        extraRow.classList.remove("hidden");
-        document.getElementById("confirm-extra-label").textContent = "Titik & Kondisi";
-        document.getElementById("confirm-extra-val").textContent = `${draft.spot} (${draft.condition})`;
+        const subInfo = draft.subArea ? ` (${draft.subArea})` : "";
+        const issueLines = draft.issues.length
+          ? draft.issues.map((it) => `• ${escapeHtml(it.label)}: <b>${escapeHtml(checklistState[it.key])}</b>`).join("<br/>")
+          : `Semua item normal (${(CHECKLIST_TEMPLATES[draft.category] || []).length} item)`;
+        extraBox.innerHTML = `
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Kategori &amp; Titik</span>
+            <span class="font-bold text-slate-900 text-right">${escapeHtml(draft.category)}${escapeHtml(subInfo)} • ${escapeHtml(draft.spot)}</span>
+          </div>
+          <div class="text-[11px] text-slate-700 leading-snug">${issueLines}</div>
+          ${draft.notes ? `<div class="text-[11px] text-slate-600">Catatan: ${escapeHtml(draft.notes)}</div>` : ""}
+        `;
+        extraBox.classList.remove("hidden");
       } else {
-        extraRow.classList.add("hidden");
+        extraBox.classList.add("hidden");
+        extraBox.innerHTML = "";
       }
 
       document.getElementById("modal-confirm-att").classList.remove("hidden");
     }
 
-    // KLIK KIRIM ABSENSI -> RINGKASAN
+    // KIRIM ABSENSI -> RINGKASAN
     document.getElementById("btn-submit-attendance").addEventListener("click", async () => {
       const reason = document.getElementById("att-reason").value.trim();
       const checkpoint = document.getElementById("att-checkpoint").value.trim();
@@ -1237,15 +1417,20 @@
       }
     });
 
-    // KLIK KIRIM LAPORAN CLEANING -> RINGKASAN
+    // TINJAU & KIRIM LAPORAN CLEANING -> RINGKASAN
     document.getElementById("btn-submit-report").addEventListener("click", async () => {
       const category = document.getElementById("rep-category").value;
-      const condition = document.getElementById("rep-condition").value;
+      const subArea = category === "Area Umum" ? document.getElementById("rep-subarea").value : null;
       const spot = document.getElementById("rep-spot").value.trim();
       const notes = document.getElementById("rep-notes").value.trim();
+      const issues = getChecklistIssues(category);
 
       if (!spot) {
-        setBanner("rep-banner", "warn", "Wajib mengisi nama titik/ruangan yang dilaporkan.");
+        setBanner("rep-banner", "warn", "Wajib mengisi nama titik atau ruangan yang diperiksa.");
+        return;
+      }
+      if (issues.length > 0 && !notes) {
+        setBanner("rep-banner", "warn", `Ada ${issues.length} item yang perlu tindak lanjut. Wajib mengisi Catatan Lapangan.`);
         return;
       }
 
@@ -1257,9 +1442,11 @@
           now,
           photoDataUrl,
           category,
-          condition,
+          subArea,
           spot,
           notes,
+          issues,
+          checklist: { ...checklistState },
           nama: currentProfile?.nama || currentUser?.email || "-",
           nik: currentProfile?.nik || "-",
           timeStr: now.toLocaleString("id-ID", { hour12: false })
@@ -1307,8 +1494,10 @@
             areaName: currentAssignmentLabels.areaLabel,
             locationLabel: gpsState.locationLabel || "",
             category: draft.category,
-            condition: draft.condition,
+            subArea: draft.subArea,
             spot: draft.spot,
+            checklist: draft.checklist,
+            issueCount: draft.issues.length,
             notes: draft.notes || null,
             lat: gpsState.lat,
             lng: gpsState.lng,
@@ -1324,11 +1513,11 @@
           document.getElementById("modal-confirm-att").classList.add("hidden");
           document.getElementById("rep-spot").value = "";
           document.getElementById("rep-notes").value = "";
-          hideAllSubPanels();
+          await hideAllSubPanels();
 
           document.getElementById("success-badge").textContent = "LAPORAN CLEANING TERVERIFIKASI";
           document.getElementById("success-message").textContent =
-            `Terima kasih, ${draft.nama}. Laporan cleaning Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat. Selamat melanjutkan tugas.`;
+            `Terima kasih, ${draft.nama}. Laporan inspeksi cleaning Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat. Selamat melanjutkan tugas.`;
         } else {
           const fileName = `ABS_${draft.type}_${draft.nik}_${Date.now()}.jpg`;
           const uploadRes = await uploadPhotoToDrive("Absensi", draft.photoDataUrl, fileName);
@@ -1364,7 +1553,7 @@
 
           document.getElementById("modal-confirm-att").classList.add("hidden");
           document.getElementById("att-reason").value = "";
-          hideAllSubPanels();
+          await hideAllSubPanels();
 
           const isOut = draft.type === "OUT";
           document.getElementById("success-badge").textContent = isOut ? "KEPULANGAN TERVERIFIKASI" : "KEHADIRAN TERVERIFIKASI";
@@ -1389,7 +1578,7 @@
 
     document.getElementById("btn-success-history").addEventListener("click", async () => {
       document.getElementById("modal-success-att").classList.add("hidden");
-      hideAllSubPanels();
+      await hideAllSubPanels();
       document.getElementById("history-panel").classList.remove("hidden");
       await Promise.all([loadAttendanceHistory(), loadReportHistory()]);
     });
@@ -1402,7 +1591,7 @@
     onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
       if (!user) {
-        hideAllSubPanels();
+        await hideAllSubPanels();
         currentProfile = null;
         showView("view-login");
         return;
@@ -1541,7 +1730,7 @@
     });
 
     document.getElementById("btn-logout").addEventListener("click", async () => {
-      hideAllSubPanels();
+      await hideAllSubPanels();
       await signOut(auth);
     });
 
