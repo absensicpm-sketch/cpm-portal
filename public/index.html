@@ -247,18 +247,22 @@
           <video id="att-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
           <canvas id="att-canvas" class="hidden"></canvas>
 
-          <!-- OVERLAY WATERMARK LIVE -->
-          <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/85 via-black/55 to-transparent text-white">
-            <div class="flex items-end gap-3">
-              <img
-                src="./Logo%20CPM%20Transparan.png"
-                alt="Logo CPM"
-                class="w-10 h-10 object-contain bg-white/95 rounded-lg p-1 shrink-0"
-              />
-              <div class="min-w-0 flex-1 leading-tight">
-                <div id="wm-clock" class="text-2xl font-bold tracking-tight text-amber-300">--:--:--</div>
-                <div id="wm-date" class="text-[11px] font-semibold text-white/95">-</div>
-                <div id="wm-location" class="text-[10px] text-white/80 truncate mt-0.5">Lokasi: Memuat GPS...</div>
+          <!-- OVERLAY WATERMARK LIVE (LOGO SETARA TINGGI BLOK TEKS + LOKASI 2 BARIS) -->
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/65 to-transparent text-white">
+            <div class="flex items-stretch gap-2.5">
+              <div class="w-16 rounded-xl bg-white/95 p-1.5 flex items-center justify-center shrink-0">
+                <img
+                  src="./Logo%20CPM%20Transparan.png"
+                  alt="Logo CPM"
+                  class="w-full h-full object-contain"
+                />
+              </div>
+              <div class="min-w-0 flex-1 flex flex-col justify-between py-0.5">
+                <div id="wm-clock" class="text-2xl font-bold leading-none tracking-tight text-amber-300">--:--:--</div>
+                <div id="wm-date" class="text-[11px] font-semibold text-white/95 leading-tight mt-1">-</div>
+                <div id="wm-location" class="text-[10px] text-slate-100 leading-snug line-clamp-2 mt-1">
+                  Lokasi: Memuat GPS...
+                </div>
               </div>
             </div>
           </div>
@@ -332,7 +336,7 @@
         <span id="confirm-type-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded bg-[#E30613]">MASUK</span>
       </div>
       <div class="p-4 space-y-3 text-xs">
-        <img id="confirm-photo-preview" alt="Preview Absensi" class="w-full aspect-[3/4] object-cover rounded-xl border border-slate-200" />
+        <img id="confirm-photo-preview" alt="Preview Absensi" class="w-full aspect-[3/4] object-cover rounded-2xl border border-slate-200" />
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <div class="flex justify-between gap-2">
             <span class="text-slate-500">Pengirim</span>
@@ -464,7 +468,9 @@
       zone: "UNKNOWN",
       radiusStatus: "UNKNOWN",
       approvalStatus: "PENDING",
-      locationLabel: "Menunggu GPS..."
+      locationLabel: "Menunggu GPS...",
+      locationLine1: "",
+      locationLine2: ""
     };
     let cameraStream = null;
     let clockInterval = null;
@@ -614,21 +620,38 @@
       return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    // REVERSE GEOCODING RINGAN (FALLBACK KE KOORDINAT)
-    async function resolveLocationLabel(lat, lng) {
-      const fallback = `${currentAssignmentLabels.areaLabel} (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    // REVERSE GEOCODING -> FORMAT LOKASI + KABUPATEN/KOTA + KOORDINAT
+    async function resolveLocationInfo(lat, lng) {
+      const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      const fallbackLine1 = `${currentAssignmentLabels.areaLabel}`;
+      const fallbackLine2 = `(${coordStr})`;
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3500);
-        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+        const timer = setTimeout(() => ctrl.abort(), 4000);
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`;
         const res = await fetch(url, { signal: ctrl.signal });
         clearTimeout(timer);
-        if (!res.ok) return fallback;
+        if (!res.ok) {
+          return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
+        }
         const json = await res.json();
-        const shortAddr = json.display_name ? json.display_name.split(",").slice(0, 3).join(", ") : "";
-        return shortAddr ? `${shortAddr} (${lat.toFixed(5)}, ${lng.toFixed(5)})` : fallback;
+        const addr = json.address || {};
+        const placeOrRoad =
+          addr.amenity || addr.building || addr.shop || addr.road || currentAssignmentLabels.areaLabel || "";
+        const regencyOrCity =
+          addr.city || addr.county || addr.regency || addr.municipality || addr.state || "";
+
+        const line1 = placeOrRoad
+          ? `${placeOrRoad}${regencyOrCity ? `, ${regencyOrCity}` : ""}`
+          : (regencyOrCity || fallbackLine1);
+        const line2 = `(${coordStr})`;
+        return {
+          line1,
+          line2,
+          full: `${line1} ${line2}`
+        };
       } catch {
-        return fallback;
+        return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
       }
     }
 
@@ -678,7 +701,9 @@
             zone: "UNCONFIGURED",
             radiusStatus: "UNCONFIGURED",
             approvalStatus: "PENDING",
-            locationLabel: `${lat.toFixed(5)}, ${lng.toFixed(5)}`
+            locationLabel: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+            locationLine1: currentAssignmentLabels.areaLabel,
+            locationLine2: `(${lat.toFixed(5)}, ${lng.toFixed(5)})`
           };
 
           if (Number.isFinite(areaLat) && Number.isFinite(areaLng) && (areaLat !== 0 || areaLng !== 0)) {
@@ -730,9 +755,13 @@
             setBanner("warn", "Titik koordinat area belum terdaftar di sistem. Absensi tetap bisa dikirim untuk diperiksa Admin.");
           }
 
-          const locLabel = await resolveLocationLabel(lat, lng);
-          gpsState.locationLabel = locLabel;
-          if (wmLoc) wmLoc.textContent = `Lokasi: ${locLabel}`;
+          const locInfo = await resolveLocationInfo(lat, lng);
+          gpsState.locationLabel = locInfo.full;
+          gpsState.locationLine1 = locInfo.line1;
+          gpsState.locationLine2 = locInfo.line2;
+          if (wmLoc) {
+            wmLoc.innerHTML = `${escapeHtml(locInfo.line1)}<br/>${escapeHtml(locInfo.line2)}`;
+          }
         },
         (err) => {
           gpsState.ok = false;
@@ -749,6 +778,14 @@
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     // KAMERA DEPAN OTOMATIS (PORTRAIT)
@@ -794,6 +831,43 @@
       });
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let current = "";
+      for (const w of words) {
+        const test = current ? `${current} ${w}` : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = w;
+          if (lines.length === maxLines) break;
+        }
+      }
+      if (lines.length < maxLines && current) lines.push(current);
+      if (lines.length === maxLines && words.length > 0) {
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        if (ctx.measureText(last).width > maxWidth) last = `${last.slice(0, -1)}…`;
+        lines[maxLines - 1] = last;
+      }
+      return lines;
+    }
+
     async function captureFrontPhotoWithWatermark(now) {
       const video = document.getElementById("att-video");
       const canvas = document.getElementById("att-canvas");
@@ -829,27 +903,39 @@
       ctx.restore();
 
       // Overlay watermark bawah
-      const boxH = 148;
-      const grad = ctx.createLinearGradient(0, targetH - boxH - 40, 0, targetH);
+      const pad = 22;
+      const boxH = 166;
+      const grad = ctx.createLinearGradient(0, targetH - boxH - 60, 0, targetH);
       grad.addColorStop(0, "rgba(0,0,0,0)");
-      grad.addColorStop(0.35, "rgba(0,0,0,0.68)");
-      grad.addColorStop(1, "rgba(0,0,0,0.92)");
+      grad.addColorStop(0.35, "rgba(0,0,0,0.72)");
+      grad.addColorStop(1, "rgba(0,0,0,0.93)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, targetH - boxH - 40, targetW, boxH + 40);
+      ctx.fillRect(0, targetH - boxH - 60, targetW, boxH + 60);
 
-      // Logo CPM di kiri
+      // Bingkai logo CPM sudut membulat, tinggi setara blok teks
       const logoImg = await loadLogoImage();
-      const logoBoxSize = 72;
-      const logoX = 24;
-      const logoY = targetH - boxH + 22;
-      ctx.fillStyle = "rgba(255,255,255,0.95)";
-      ctx.fillRect(logoX, logoY, logoBoxSize, logoBoxSize);
+      const boxY = targetH - boxH - 6;
+      const logoW = 128;
+      const logoH = boxH - 18;
+      drawRoundedRect(ctx, pad, boxY, logoW, logoH, 18);
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.fill();
       if (logoImg) {
-        ctx.drawImage(logoImg, logoX + 6, logoY + 6, logoBoxSize - 12, logoBoxSize - 12);
+        const innerPad = 12;
+        const availW = logoW - innerPad * 2;
+        const availH = logoH - innerPad * 2;
+        const ratio = Math.min(availW / (logoImg.width || availW), availH / (logoImg.height || availH));
+        const dw = (logoImg.width || availW) * ratio;
+        const dh = (logoImg.height || availH) * ratio;
+        const dx = pad + innerPad + (availW - dw) / 2;
+        const dy = boxY + innerPad + (availH - dh) / 2;
+        ctx.drawImage(logoImg, dx, dy, dw, dh);
       }
 
-      // Teks watermark: Jam besar -> Tanggal -> Lokasi live
-      const textX = logoX + logoBoxSize + 18;
+      // Teks watermark: Jam besar -> Tanggal -> Lokasi 2 baris (Kab/Kota + koordinat)
+      const textX = pad + logoW + 16;
+      const maxTextW = targetW - textX - pad;
+
       const clockStr = now.toLocaleTimeString("id-ID", { hour12: false });
       const dateStr = now.toLocaleDateString("id-ID", {
         weekday: "long",
@@ -857,19 +943,23 @@
         month: "long",
         year: "numeric"
       });
-      const locStr = gpsState.locationLabel || currentAssignmentLabels.areaLabel;
+      const locLine1 = gpsState.locationLine1 || currentAssignmentLabels.areaLabel;
+      const locLine2 = gpsState.locationLine2 || "";
 
       ctx.fillStyle = "#FCD34D";
-      ctx.font = "700 46px Poppins, sans-serif";
-      ctx.fillText(clockStr, textX, logoY + 38);
+      ctx.font = "700 48px Poppins, sans-serif";
+      ctx.fillText(clockStr, textX, boxY + 42);
 
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "600 20px Poppins, sans-serif";
-      ctx.fillText(dateStr, textX, logoY + 68);
+      ctx.fillText(dateStr, textX, boxY + 72);
 
       ctx.fillStyle = "#E2E8F0";
-      ctx.font = "500 16px Poppins, sans-serif";
-      ctx.fillText(`Lokasi: ${locStr}`.slice(0, 56), textX, logoY + 96);
+      ctx.font = "500 17px Poppins, sans-serif";
+      const locLines = wrapCanvasText(ctx, `${locLine1} ${locLine2}`.trim(), maxTextW, 2);
+      locLines.forEach((line, i) => {
+        ctx.fillText(line, textX, boxY + 102 + i * 24);
+      });
 
       return canvas.toDataURL("image/jpeg", 0.74);
     }
@@ -922,8 +1012,8 @@
                     : "bg-amber-100 text-amber-800"
                 }">${statusLabel}</span>
               </div>
-              <div class="text-[11px] text-slate-600">${x.clientTimestamp || "-"}</div>
-              <div class="text-[11px] text-slate-500">${x.areaName || "-"} • ${x.locationLabel || ""}</div>
+              <div class="text-[11px] text-slate-600">${escapeHtml(x.clientTimestamp || "-")}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(x.areaName || "-")} • ${escapeHtml(x.locationLabel || "")}</div>
             </div>`
           );
         });
