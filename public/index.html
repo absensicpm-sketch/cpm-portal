@@ -169,28 +169,33 @@
       </div>
 
       <!-- MENU UTAMA (STAFF & ALL) -->
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-2.5">
         <button type="button" id="btn-open-attendance"
-          class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
+          class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
           <div class="text-sm font-bold text-slate-800">Absensi</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Masuk / Pulang</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Masuk / Pulang</div>
+        </button>
+        <button type="button" id="btn-open-history"
+          class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
+          <div class="text-sm font-bold text-slate-800">Riwayat</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Log kehadiran</div>
         </button>
         <button type="button" id="btn-open-report"
-          class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
+          class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-red-50 text-left transition">
           <div class="text-sm font-bold text-slate-800">Laporan</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">Operasional cabang</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Operasional</div>
         </button>
       </div>
 
-      <!-- MODUL ABSENSI (CLEANING & SECURITY) -->
+      <!-- MODUL ABSENSI (KAMERA DEPAN OTOMATIS + WATERMARK LIVE) -->
       <div id="attendance-panel" class="hidden border-t border-slate-200 pt-4 space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Absensi Kehadiran</h3>
-            <p id="att-role-hint" class="text-[11px] text-slate-500">Verifikasi GPS, kamera langsung, dan simpan log.</p>
+            <p id="att-role-hint" class="text-[11px] text-slate-500">Kamera depan aktif otomatis saat masuk menu.</p>
           </div>
           <button type="button" id="btn-close-attendance" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
-            Tutup
+            Kembali
           </button>
         </div>
 
@@ -209,7 +214,7 @@
         </div>
 
         <!-- STATUS GPS & ZONA -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold text-slate-600">Status Lokasi GPS</span>
             <button type="button" id="btn-refresh-gps"
@@ -237,38 +242,52 @@
             class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-amber-50/60 text-xs"></textarea>
         </div>
 
-        <!-- KAMERA LIVE ONLY (TANPA GALERI) -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-slate-700">Foto Kamera Langsung (Wajib)</label>
-            <div class="flex gap-2">
-              <button type="button" id="btn-start-camera"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-semibold">
-                Buka Kamera
-              </button>
-              <button type="button" id="btn-capture-photo" disabled
-                class="px-2.5 py-1 rounded-lg bg-emerald-600 disabled:bg-slate-300 text-white text-[11px] font-semibold">
-                Ambil Foto
-              </button>
+        <!-- BINGKAI KAMERA DEPAN MEMANJANG KE BAWAH + OVERLAY WATERMARK LIVE -->
+        <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
+          <video id="att-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+          <canvas id="att-canvas" class="hidden"></canvas>
+
+          <!-- OVERLAY WATERMARK LIVE -->
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/85 via-black/55 to-transparent text-white">
+            <div class="flex items-end gap-3">
+              <img
+                src="./Logo%20CPM%20Transparan.png"
+                alt="Logo CPM"
+                class="w-10 h-10 object-contain bg-white/95 rounded-lg p-1 shrink-0"
+              />
+              <div class="min-w-0 flex-1 leading-tight">
+                <div id="wm-clock" class="text-2xl font-bold tracking-tight text-amber-300">--:--:--</div>
+                <div id="wm-date" class="text-[11px] font-semibold text-white/95">-</div>
+                <div id="wm-location" class="text-[10px] text-white/80 truncate mt-0.5">Lokasi: Memuat GPS...</div>
+              </div>
             </div>
           </div>
-
-          <video id="att-video" autoplay playsinline muted class="hidden w-full rounded-xl bg-black aspect-[4/3] object-cover"></video>
-          <canvas id="att-canvas" class="hidden"></canvas>
-          <img id="att-photo-preview" alt="Hasil foto absensi" class="hidden w-full rounded-xl border border-slate-200 aspect-[4/3] object-cover" />
         </div>
 
         <button type="button" id="btn-submit-attendance"
-          class="w-full bg-[#E30613] hover:bg-[#b80510] disabled:bg-slate-300 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          class="w-full bg-[#E30613] hover:bg-[#b80510] disabled:bg-slate-300 text-white font-bold py-3 rounded-xl text-sm transition shadow">
           Kirim Absensi
         </button>
+      </div>
 
-        <!-- RIWAYAT SINGKAT HARI INI -->
-        <div class="pt-2">
-          <p class="text-[11px] font-semibold text-slate-600 mb-1.5">Riwayat Absensi Terakhir Anda</p>
-          <div id="att-history" class="space-y-1.5 text-xs text-slate-600">
-            <p class="text-[11px] text-slate-400">Belum ada data dimuat.</p>
+      <!-- DASHBOARD RIWAYAT ABSENSI TERPISAH -->
+      <div id="history-panel" class="hidden border-t border-slate-200 pt-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Dashboard Riwayat Absensi</h3>
+            <p class="text-[11px] text-slate-500">Daftar kehadiran Anda yang tersimpan di sistem CPM.</p>
           </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-refresh-history" class="text-xs font-semibold text-[#E30613] hover:underline">
+              Muat Ulang
+            </button>
+            <button type="button" id="btn-close-history" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+              Tutup
+            </button>
+          </div>
+        </div>
+        <div id="att-history" class="space-y-2 text-xs text-slate-600">
+          <p class="text-[11px] text-slate-400">Belum ada data dimuat.</p>
         </div>
       </div>
 
@@ -301,6 +320,74 @@
             Simpan Pegawai
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: RINGKASAN KONFIRMASI ABSENSI -->
+  <div id="modal-confirm-att" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Ringkasan Absensi</h3>
+        <span id="confirm-type-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded bg-[#E30613]">MASUK</span>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <img id="confirm-photo-preview" alt="Preview Absensi" class="w-full aspect-[3/4] object-cover rounded-xl border border-slate-200" />
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Pengirim</span>
+            <span id="confirm-sender" class="font-bold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Waktu</span>
+            <span id="confirm-time" class="font-semibold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Penempatan</span>
+            <span id="confirm-placement" class="font-semibold text-slate-900 text-right">-</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Lokasi GPS</span>
+            <span id="confirm-location" class="font-semibold text-slate-900 text-right">-</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="btn-retake-att"
+            class="py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50">
+            Ulang Absensi
+          </button>
+          <button type="button" id="btn-confirm-send-att"
+            class="py-2.5 rounded-xl bg-[#E30613] hover:bg-[#b80510] text-white font-bold">
+            Kirim
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UCAPAN BERHASIL (FORMAL KORPORAT) -->
+  <div id="modal-success-att" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">
+        ✓
+      </div>
+      <div class="space-y-1.5">
+        <p id="success-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#E30613]">
+          KEHADIRAN TERVERIFIKASI
+        </p>
+        <p id="success-message" class="text-sm leading-relaxed text-slate-800 font-medium">
+          -
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="btn-success-history"
+          class="py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-bold hover:bg-slate-50">
+          Lihat Riwayat
+        </button>
+        <button type="button" id="btn-success-done"
+          class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
+          Selesai
+        </button>
       </div>
     </div>
   </div>
@@ -374,12 +461,15 @@
       accuracyMeters: null,
       distanceMeters: null,
       radiusMeters: DEFAULT_RADIUS_METERS,
-      zone: "UNKNOWN", // GREEN | YELLOW | RED | UNCONFIGURED | ERROR
+      zone: "UNKNOWN",
       radiusStatus: "UNKNOWN",
-      approvalStatus: "PENDING"
+      approvalStatus: "PENDING",
+      locationLabel: "Menunggu GPS..."
     };
     let cameraStream = null;
-    let capturedPhotoDataUrl = null;
+    let clockInterval = null;
+    let pendingDraft = null;
+    let logoImgCache = null;
 
     const showView = (id) => {
       ["view-loading", "view-login", "view-change-pass", "view-dashboard"].forEach((v) => {
@@ -404,6 +494,36 @@
       el.textContent = text;
       el.classList.remove("hidden");
     };
+
+    // JAM LIVE UNTUK WATERMARK
+    function startLiveClock() {
+      stopLiveClock();
+      const update = () => {
+        const now = new Date();
+        const clockEl = document.getElementById("wm-clock");
+        const dateEl = document.getElementById("wm-date");
+        if (clockEl) {
+          clockEl.textContent = now.toLocaleTimeString("id-ID", { hour12: false });
+        }
+        if (dateEl) {
+          dateEl.textContent = now.toLocaleDateString("id-ID", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+          });
+        }
+      };
+      update();
+      clockInterval = setInterval(update, 1000);
+    }
+
+    function stopLiveClock() {
+      if (clockInterval) {
+        clearInterval(clockInterval);
+        clockInterval = null;
+      }
+    }
 
     // SWITCH TAB LOGIN
     const tabStaff = document.getElementById("tab-staff");
@@ -494,16 +614,36 @@
       return Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
+    // REVERSE GEOCODING RINGAN (FALLBACK KE KOORDINAT)
+    async function resolveLocationLabel(lat, lng) {
+      const fallback = `${currentAssignmentLabels.areaLabel} (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return fallback;
+        const json = await res.json();
+        const shortAddr = json.display_name ? json.display_name.split(",").slice(0, 3).join(", ") : "";
+        return shortAddr ? `${shortAddr} (${lat.toFixed(5)}, ${lng.toFixed(5)})` : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
     // CEK LOKASI GPS & TENTUKAN ZONA
     function refreshGps() {
       const gpsText = document.getElementById("att-gps-text");
       const gpsDetail = document.getElementById("att-gps-detail");
       const reasonBox = document.getElementById("att-reason-box");
       const submitBtn = document.getElementById("btn-submit-attendance");
+      const wmLoc = document.getElementById("wm-location");
 
       if (!navigator.geolocation) {
         gpsState.ok = false;
         gpsText.textContent = "Perangkat tidak mendukung GPS.";
+        if (wmLoc) wmLoc.textContent = "Lokasi: GPS tidak didukung";
         setBanner("err", "GPS tidak didukung di browser ini. Gunakan HP dengan izin lokasi aktif.");
         submitBtn.disabled = true;
         return;
@@ -514,7 +654,7 @@
       setBanner("info", "Sedang memverifikasi titik koordinat area...");
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
+        async (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
           const accuracyMeters = Math.round(pos.coords.accuracy || 0);
@@ -537,7 +677,8 @@
             radiusMeters,
             zone: "UNCONFIGURED",
             radiusStatus: "UNCONFIGURED",
-            approvalStatus: "PENDING"
+            approvalStatus: "PENDING",
+            locationLabel: `${lat.toFixed(5)}, ${lng.toFixed(5)}`
           };
 
           if (Number.isFinite(areaLat) && Number.isFinite(areaLng) && (areaLat !== 0 || areaLng !== 0)) {
@@ -552,7 +693,7 @@
               submitBtn.disabled = false;
               gpsText.textContent = `Zona Hijau — Dalam radius (${dist} m dari ${radiusMeters} m)`;
               gpsDetail.textContent = `Akurasi GPS: ±${accuracyMeters} m • Status: Absen normal`;
-              setBanner("ok", "Lokasi Anda berada di dalam radius area. Silakan ambil foto kamera lalu kirim absensi.");
+              setBanner("ok", "Lokasi Anda berada di dalam radius area. Tekan Kirim Absensi untuk meninjau ringkasan.");
             } else if (dist <= maxYellowMeters) {
               gpsState.zone = "YELLOW";
               gpsState.radiusStatus = "OUT_OF_RADIUS";
@@ -560,10 +701,10 @@
               reasonBox.classList.remove("hidden");
               submitBtn.disabled = false;
               gpsText.textContent = `Zona Kuning — Di luar radius (${dist} m, batas normal ${radiusMeters} m)`;
-              gpsDetail.textContent = `Akurasi GPS: ±${accuracyMeters} m • Wajib alasan & foto (Menunggu persetujuan)`;
+              gpsDetail.textContent = `Akurasi GPS: ±${accuracyMeters} m • Wajib alasan (Menunggu persetujuan)`;
               setBanner(
                 "warn",
-                `Peringatan: Lokasi Anda berada ${dist} m di luar radius area. Anda tetap bisa absen, tetapi wajib mengisi alasan dan melampirkan foto kamera langsung. Status akan tercatat MENUNGGU PERSETUJUAN.`
+                `Peringatan: Lokasi Anda berada ${dist} m di luar radius area. Anda tetap bisa absen, tetapi wajib mengisi alasan. Status akan tercatat MENUNGGU PERSETUJUAN.`
               );
             } else {
               gpsState.zone = "RED";
@@ -579,7 +720,6 @@
               );
             }
           } else {
-            // Area belum punya koordinat di Firestore: tetap izinkan dengan flag PENDING
             gpsState.zone = "UNCONFIGURED";
             gpsState.radiusStatus = "NO_AREA_COORDS";
             gpsState.approvalStatus = "PENDING";
@@ -589,6 +729,10 @@
             gpsDetail.textContent = "Absen tetap tercatat dengan status Menunggu Persetujuan";
             setBanner("warn", "Titik koordinat area belum terdaftar di sistem. Absensi tetap bisa dikirim untuk diperiksa Admin.");
           }
+
+          const locLabel = await resolveLocationLabel(lat, lng);
+          gpsState.locationLabel = locLabel;
+          if (wmLoc) wmLoc.textContent = `Lokasi: ${locLabel}`;
         },
         (err) => {
           gpsState.ok = false;
@@ -600,86 +744,134 @@
               : "Gagal membaca sinyal GPS. Coba keluar ke area terbuka lalu tekan Cek Ulang GPS.";
           gpsText.textContent = "Gagal mendapatkan lokasi GPS.";
           gpsDetail.textContent = msg;
+          if (wmLoc) wmLoc.textContent = "Lokasi: Gagal membaca GPS";
           setBanner("err", msg);
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     }
 
-    // KAMERA LIVE ONLY
-    async function startCamera() {
+    // KAMERA DEPAN OTOMATIS (PORTRAIT)
+    async function startFrontCamera() {
       stopCamera();
       const video = document.getElementById("att-video");
-      const preview = document.getElementById("att-photo-preview");
-      const captureBtn = document.getElementById("btn-capture-photo");
-
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
+          video: {
+            facingMode: { ideal: "user" },
+            width: { ideal: 720 },
+            height: { ideal: 960 }
+          },
           audio: false
         });
         video.srcObject = cameraStream;
-        preview.classList.add("hidden");
-        video.classList.remove("hidden");
-        captureBtn.disabled = false;
+        startLiveClock();
       } catch (err) {
         console.error(err);
-        setBanner("err", "Kamera tidak dapat dibuka. Pastikan izin kamera diaktifkan di browser.");
+        setBanner("err", "Kamera depan tidak dapat dibuka. Pastikan izin kamera diaktifkan di browser.");
       }
     }
 
     function stopCamera() {
+      stopLiveClock();
       if (cameraStream) {
         cameraStream.getTracks().forEach((t) => t.stop());
         cameraStream = null;
       }
-      document.getElementById("btn-capture-photo").disabled = true;
     }
 
-    function capturePhotoWithWatermark() {
+    function loadLogoImage() {
+      if (logoImgCache) return Promise.resolve(logoImgCache);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          logoImgCache = img;
+          resolve(img);
+        };
+        img.onerror = () => resolve(null);
+        img.src = "./Logo%20CPM%20Transparan.png";
+      });
+    }
+
+    async function captureFrontPhotoWithWatermark(now) {
       const video = document.getElementById("att-video");
       const canvas = document.getElementById("att-canvas");
-      const preview = document.getElementById("att-photo-preview");
 
       if (!cameraStream || video.readyState < 2) {
-        setBanner("warn", "Tunggu tampilan kamera muncul sebelum mengambil foto.");
-        return;
+        throw new Error("Kamera belum siap. Tunggu beberapa detik lalu coba lagi.");
       }
 
-      const targetW = 960;
-      const ratio = video.videoHeight / (video.videoWidth || 1);
-      const targetH = Math.round(targetW * ratio);
-
+      const targetW = 720;
+      const targetH = 960;
       canvas.width = targetW;
       canvas.height = targetH;
+
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, 0, 0, targetW, targetH);
 
-      // Watermark Bahasa Indonesia
-      const nowStr = new Date().toLocaleString("id-ID", { hour12: false });
-      const nik = currentProfile?.nik || "-";
-      const nama = currentProfile?.nama || currentUser?.email || "-";
-      const distStr = gpsState.distanceMeters !== null ? `${gpsState.distanceMeters}m` : "GPS?-";
-      const lines = [
-        `CPM PORTAL • ${selectedAttType === "IN" ? "MASUK" : "PULANG"} • ${nowStr}`,
-        `${nama} (NIK: ${nik}) • ${currentAssignmentLabels.areaLabel}`,
-        `Jarak: ${distStr} • Status: ${gpsState.radiusStatus}`
-      ];
+      // Crop center ke rasio 3:4 + mirror kamera depan
+      const vw = video.videoWidth || targetW;
+      const vh = video.videoHeight || targetH;
+      const targetRatio = targetW / targetH;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vw / vh > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
 
-      const boxH = 74;
-      ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
-      ctx.fillRect(0, targetH - boxH, targetW, boxH);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "600 18px Poppins, sans-serif";
-      lines.forEach((line, idx) => {
-        ctx.fillText(line.slice(0, 72), 16, targetH - boxH + 24 + idx * 22);
+      ctx.save();
+      ctx.translate(targetW, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      ctx.restore();
+
+      // Overlay watermark bawah
+      const boxH = 148;
+      const grad = ctx.createLinearGradient(0, targetH - boxH - 40, 0, targetH);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(0.35, "rgba(0,0,0,0.68)");
+      grad.addColorStop(1, "rgba(0,0,0,0.92)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, targetH - boxH - 40, targetW, boxH + 40);
+
+      // Logo CPM di kiri
+      const logoImg = await loadLogoImage();
+      const logoBoxSize = 72;
+      const logoX = 24;
+      const logoY = targetH - boxH + 22;
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.fillRect(logoX, logoY, logoBoxSize, logoBoxSize);
+      if (logoImg) {
+        ctx.drawImage(logoImg, logoX + 6, logoY + 6, logoBoxSize - 12, logoBoxSize - 12);
+      }
+
+      // Teks watermark: Jam besar -> Tanggal -> Lokasi live
+      const textX = logoX + logoBoxSize + 18;
+      const clockStr = now.toLocaleTimeString("id-ID", { hour12: false });
+      const dateStr = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
       });
+      const locStr = gpsState.locationLabel || currentAssignmentLabels.areaLabel;
 
-      capturedPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.72);
-      preview.src = capturedPhotoDataUrl;
-      preview.classList.remove("hidden");
-      video.classList.add("hidden");
-      stopCamera();
+      ctx.fillStyle = "#FCD34D";
+      ctx.font = "700 46px Poppins, sans-serif";
+      ctx.fillText(clockStr, textX, logoY + 38);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "600 20px Poppins, sans-serif";
+      ctx.fillText(dateStr, textX, logoY + 68);
+
+      ctx.fillStyle = "#E2E8F0";
+      ctx.font = "500 16px Poppins, sans-serif";
+      ctx.fillText(`Lokasi: ${locStr}`.slice(0, 56), textX, logoY + 96);
+
+      return canvas.toDataURL("image/jpeg", 0.74);
     }
 
     async function uploadPhotoToDrive(base64DataUrl, fileName) {
@@ -703,11 +895,12 @@
     async function loadAttendanceHistory() {
       const box = document.getElementById("att-history");
       if (!currentUser) return;
+      box.innerHTML = `<p class="text-[11px] text-slate-400">Memuat riwayat absensi...</p>`;
       try {
         const q = query(
           collection(db, "attendance_logs"),
           where("uid", "==", currentUser.uid),
-          limit(5)
+          limit(15)
         );
         const snap = await getDocs(q);
         if (snap.empty) {
@@ -719,18 +912,18 @@
           const x = d.data();
           const jenis = x.type === "OUT" ? "PULANG" : "MASUK";
           const statusLabel = x.approvalStatus === "APPROVED" ? "DISETUJUI" : "MENUNGGU";
-          const timeText = x.clientTimestamp || "-";
           rows.push(
-            `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-              <div>
-                <span class="font-bold text-slate-800">${jenis}</span>
-                <span class="text-[11px] text-slate-500 ml-1.5">${timeText}</span>
+            `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">Absen ${jenis}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${
+                  x.approvalStatus === "APPROVED"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800"
+                }">${statusLabel}</span>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${
-                x.approvalStatus === "APPROVED"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-amber-100 text-amber-800"
-              }">${statusLabel}</span>
+              <div class="text-[11px] text-slate-600">${x.clientTimestamp || "-"}</div>
+              <div class="text-[11px] text-slate-500">${x.areaName || "-"} • ${x.locationLabel || ""}</div>
             </div>`
           );
         });
@@ -741,26 +934,37 @@
       }
     }
 
-    // EVENT ABSENSI
-    document.getElementById("btn-open-attendance").addEventListener("click", () => {
-      const panel = document.getElementById("attendance-panel");
-      panel.classList.remove("hidden");
+    function hideAllSubPanels() {
+      stopCamera();
+      document.getElementById("attendance-panel").classList.add("hidden");
+      document.getElementById("history-panel").classList.add("hidden");
+    }
+
+    // NAVIGASI MENU UTAMA
+    document.getElementById("btn-open-attendance").addEventListener("click", async () => {
+      hideAllSubPanels();
+      document.getElementById("attendance-panel").classList.remove("hidden");
 
       const role = currentProfile?.role || "cleaning";
       const isSecurity = role === "security";
       document.getElementById("security-checkpoint-box").classList.toggle("hidden", !isSecurity);
       document.getElementById("att-role-hint").textContent = isSecurity
-        ? "Alur Security: catat pos/titik jaga bila perlu, perhatikan shift lintas hari."
-        : "Alur Cleaning: verifikasi kehadiran di area/cabang penugasan.";
+        ? "Alur Security: kamera depan aktif, perhatikan shift lintas hari."
+        : "Alur Cleaning: kamera depan aktif untuk selfie & latar belakang area.";
 
       refreshGps();
-      loadAttendanceHistory();
+      await startFrontCamera();
     });
 
-    document.getElementById("btn-close-attendance").addEventListener("click", () => {
-      stopCamera();
-      document.getElementById("attendance-panel").classList.add("hidden");
+    document.getElementById("btn-open-history").addEventListener("click", async () => {
+      hideAllSubPanels();
+      document.getElementById("history-panel").classList.remove("hidden");
+      await loadAttendanceHistory();
     });
+
+    document.getElementById("btn-close-attendance").addEventListener("click", hideAllSubPanels);
+    document.getElementById("btn-close-history").addEventListener("click", hideAllSubPanels);
+    document.getElementById("btn-refresh-history").addEventListener("click", loadAttendanceHistory);
 
     document.getElementById("btn-open-report").addEventListener("click", () => {
       alert("Menu Laporan (Kontrol Toilet & Operasional) akan diaktifkan pada tahap berikutnya.");
@@ -779,11 +983,9 @@
     });
 
     document.getElementById("btn-refresh-gps").addEventListener("click", refreshGps);
-    document.getElementById("btn-start-camera").addEventListener("click", startCamera);
-    document.getElementById("btn-capture-photo").addEventListener("click", capturePhotoWithWatermark);
 
+    // KLIK KIRIM ABSENSI -> OTOMATIS JEPRET & TAMPILKAN POPUP RINGKASAN
     document.getElementById("btn-submit-attendance").addEventListener("click", async () => {
-      const submitBtn = document.getElementById("btn-submit-attendance");
       const reason = document.getElementById("att-reason").value.trim();
       const checkpoint = document.getElementById("att-checkpoint").value.trim();
 
@@ -795,30 +997,72 @@
         setBanner("warn", "Anda berada di Zona Kuning (di luar radius). Wajib mengisi alasan terlebih dahulu.");
         return;
       }
-      if (!capturedPhotoDataUrl) {
-        setBanner("warn", "Wajib mengambil foto kamera langsung sebelum mengirim absensi.");
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Mengunggah foto & menyimpan...";
 
       try {
-        const nik = currentProfile?.nik || "NONIK";
-        const fileName = `ABS_${selectedAttType}_${nik}_${Date.now()}.jpg`;
-        const uploadRes = await uploadPhotoToDrive(capturedPhotoDataUrl, fileName);
+        const now = new Date();
+        const photoDataUrl = await captureFrontPhotoWithWatermark(now);
+        const nama = currentProfile?.nama || currentUser?.email || "-";
+        const nik = currentProfile?.nik || "-";
+        const timeStr = now.toLocaleString("id-ID", { hour12: false });
+
+        pendingDraft = {
+          now,
+          photoDataUrl,
+          reason,
+          checkpoint,
+          type: selectedAttType,
+          nama,
+          nik,
+          timeStr
+        };
+
+        document.getElementById("confirm-type-badge").textContent = selectedAttType === "OUT" ? "PULANG" : "MASUK";
+        document.getElementById("confirm-photo-preview").src = photoDataUrl;
+        document.getElementById("confirm-sender").textContent = `${nama} (NIK: ${nik})`;
+        document.getElementById("confirm-time").textContent = timeStr;
+        document.getElementById("confirm-placement").textContent =
+          `${currentAssignmentLabels.clientLabel} • ${currentAssignmentLabels.areaLabel}`;
+        document.getElementById("confirm-location").textContent = gpsState.locationLabel || "-";
+
+        document.getElementById("modal-confirm-att").classList.remove("hidden");
+      } catch (err) {
+        setBanner("err", err.message || "Gagal mengambil foto dari kamera.");
+      }
+    });
+
+    // ULANG ABSENSI
+    document.getElementById("btn-retake-att").addEventListener("click", async () => {
+      pendingDraft = null;
+      document.getElementById("modal-confirm-att").classList.add("hidden");
+      await startFrontCamera();
+    });
+
+    // KONFIRMASI KIRIM KE DRIVE + FIRESTORE
+    document.getElementById("btn-confirm-send-att").addEventListener("click", async () => {
+      if (!pendingDraft) return;
+      const sendBtn = document.getElementById("btn-confirm-send-att");
+      const retakeBtn = document.getElementById("btn-retake-att");
+      sendBtn.disabled = true;
+      retakeBtn.disabled = true;
+      sendBtn.textContent = "Mengirim...";
+
+      try {
+        const { photoDataUrl, reason, checkpoint, type, nama, nik, timeStr } = pendingDraft;
+        const fileName = `ABS_${type}_${nik}_${Date.now()}.jpg`;
+        const uploadRes = await uploadPhotoToDrive(photoDataUrl, fileName);
 
         await addDoc(collection(db, "attendance_logs"), {
           uid: currentUser.uid,
           nik,
-          nama: currentProfile?.nama || currentUser.email || "-",
+          nama,
           role: currentProfile?.role || "cleaning",
           clientId: currentProfile?.clientId || "",
           areaId: currentProfile?.areaId || "",
           clientName: currentAssignmentLabels.clientLabel,
           areaName: currentAssignmentLabels.areaLabel,
+          locationLabel: gpsState.locationLabel || "",
           checkpoint: checkpoint || null,
-          type: selectedAttType, // IN | OUT
+          type, // IN | OUT
           lat: gpsState.lat,
           lng: gpsState.lng,
           accuracyMeters: gpsState.accuracyMeters,
@@ -832,35 +1076,51 @@
           photoViewUrl: uploadRes.viewUrl || null,
           photoThumbUrl: uploadRes.thumbUrl || null,
           source: "portal_web",
-          clientTimestamp: new Date().toLocaleString("id-ID", { hour12: false }),
+          clientTimestamp: timeStr,
           createdAt: serverTimestamp()
         });
 
-        capturedPhotoDataUrl = null;
-        document.getElementById("att-photo-preview").classList.add("hidden");
+        document.getElementById("modal-confirm-att").classList.add("hidden");
         document.getElementById("att-reason").value = "";
+        hideAllSubPanels();
 
-        setBanner(
-          gpsState.approvalStatus === "APPROVED" ? "ok" : "warn",
-          gpsState.approvalStatus === "APPROVED"
-            ? "Absensi berhasil disimpan (DISETUJUI)."
-            : "Absensi berhasil disimpan dengan status MENUNGGU PERSETUJUAN (di luar radius)."
-        );
-        await loadAttendanceHistory();
+        const isOut = type === "OUT";
+        document.getElementById("success-badge").textContent = isOut
+          ? "KEPULANGAN TERVERIFIKASI"
+          : "KEHADIRAN TERVERIFIKASI";
+        document.getElementById("success-message").textContent = isOut
+          ? `Terima kasih, ${nama}. Kepulangan Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat beristirahat dan hati-hati di jalan.`
+          : `Terima kasih, ${nama}. Kehadiran Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat menjalankan tugas dan semoga sehat selalu.`;
+
+        document.getElementById("modal-success-att").classList.remove("hidden");
+        pendingDraft = null;
       } catch (err) {
         console.error(err);
+        document.getElementById("modal-confirm-att").classList.add("hidden");
         setBanner("err", "Gagal mengirim absensi: " + (err.message || "Terjadi kesalahan."));
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Kirim Absensi";
+        sendBtn.disabled = false;
+        retakeBtn.disabled = false;
+        sendBtn.textContent = "Kirim";
       }
+    });
+
+    document.getElementById("btn-success-history").addEventListener("click", async () => {
+      document.getElementById("modal-success-att").classList.add("hidden");
+      hideAllSubPanels();
+      document.getElementById("history-panel").classList.remove("hidden");
+      await loadAttendanceHistory();
+    });
+
+    document.getElementById("btn-success-done").addEventListener("click", () => {
+      document.getElementById("modal-success-att").classList.add("hidden");
     });
 
     // CEK STATUS LOGIN
     onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
       if (!user) {
-        stopCamera();
+        hideAllSubPanels();
         currentProfile = null;
         showView("view-login");
         return;
@@ -1012,7 +1272,7 @@
 
     // LOGOUT
     document.getElementById("btn-logout").addEventListener("click", async () => {
-      stopCamera();
+      hideAllSubPanels();
       await signOut(auth);
     });
 
