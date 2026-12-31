@@ -208,6 +208,7 @@
 
         <div id="att-banner" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
 
+        <!-- TOMBOL ABSEN NORMAL -->
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="att-type-in" data-type="IN"
             class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white">
@@ -217,6 +218,37 @@
             class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
             Absen Pulang
           </button>
+        </div>
+
+        <!-- PANEL LEMBUR (MUNCUL SAAT ABSENSI NORMAL SUDAH LENGKAP) -->
+        <div id="overtime-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">Absensi Hari Ini Lengkap</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950">MENUNGGU ACC</span>
+          </div>
+          <p id="overtime-summary-text" class="text-[11px] text-amber-900">-</p>
+          <button type="button" id="btn-toggle-overtime"
+            class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            Absensi Lembur
+          </button>
+          <div id="overtime-form" class="hidden space-y-2 pt-1">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="ot-type-in" data-ot="OT_IN"
+                class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">
+                Lembur Masuk
+              </button>
+              <button type="button" id="ot-type-out" data-ot="OT_OUT"
+                class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">
+                Lembur Pulang
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-amber-950 mb-1">Keterangan Lembur (Wajib)</label>
+              <input id="att-overtime-note" type="text"
+                placeholder="Contoh: Perintah lembur atasan / ganti shift"
+                class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" />
+            </div>
+          </div>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
@@ -288,7 +320,6 @@
 
         <div id="rep-banner" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
 
-        <!-- KATEGORI & SUB-AREA -->
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kategori Inspeksi</label>
@@ -308,7 +339,6 @@
           </div>
         </div>
 
-        <!-- SCAN QR OPSIONAL + NAMA TITIK / RUANGAN -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label class="block text-[11px] font-semibold text-slate-700">Titik / Nama Ruangan (Wajib)</label>
@@ -328,7 +358,6 @@
           </div>
         </div>
 
-        <!-- CHECKLIST DINAMIS PER KATEGORI -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-800">Daftar Pemeriksaan</span>
@@ -339,7 +368,6 @@
           <div id="rep-checklist-container" class="space-y-2"></div>
         </div>
 
-        <!-- CATATAN LAPANGAN -->
         <div>
           <label id="rep-notes-label" class="block text-[11px] font-semibold text-slate-700 mb-1">
             Catatan Lapangan (Opsional)
@@ -348,7 +376,6 @@
             class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
         </div>
 
-        <!-- KAMERA BUKTI LAPORAN -->
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold text-slate-700">Kamera Bukti Laporan</span>
           <button type="button" id="btn-toggle-rep-camera"
@@ -390,7 +417,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Dashboard Riwayat</h3>
-            <p class="text-[11px] text-slate-500">Log kehadiran &amp; laporan yang tersimpan di CPM.</p>
+            <p class="text-[11px] text-slate-500">Cut-off CPM tgl 15 • Default periode berjalan.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-refresh-history" class="text-xs font-semibold text-[#E30613] hover:underline">
@@ -411,6 +438,11 @@
             class="py-1.5 rounded-md text-xs font-semibold text-slate-600">
             Laporan Cleaning
           </button>
+        </div>
+
+        <div id="att-period-bar" class="flex items-center justify-between gap-2">
+          <label for="att-period-select" class="text-[11px] font-semibold text-slate-600 shrink-0">Periode:</label>
+          <select id="att-period-select" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold"></select>
         </div>
 
         <div id="att-history" class="space-y-2 text-xs text-slate-600">
@@ -612,6 +644,17 @@
     let masterLoaded = false;
 
     let selectedAttType = "IN";
+    let selectedOvertimeType = "OT_IN";
+    let isOvertimeMode = false;
+    let attendanceShiftState = {
+      isComplete: false,
+      hasOpenIn: false,
+      openInDoc: null,
+      openOtInDoc: null,
+      dayPair: null
+    };
+    let cachedAttendanceLogs = [];
+
     let repFacingMode = "environment";
     let repQrScanner = null;
     let checklistState = {};
@@ -666,6 +709,61 @@
       el.classList.remove("hidden");
     };
 
+    function getLogDate(x) {
+      if (x.createdAt?.toDate) return x.createdAt.toDate();
+      if (x.createdAtMs) return new Date(Number(x.createdAtMs));
+      return new Date(0);
+    }
+
+    function toDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortTime(d) {
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
+    }
+
+    function formatShortDate(d) {
+      return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    // CUT-OFF CPM TANGGAL 15: periode bulan N = (N-1)-16 s/d N-15
+    function getCpmPeriodKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth(); // 0-based
+      const day = dateObj.getDate();
+      const periodDate = day >= 16 ? new Date(y, m + 1, 1) : new Date(y, m, 1);
+      const py = periodDate.getFullYear();
+      const pm = String(periodDate.getMonth() + 1).padStart(2, "0");
+      return `${py}-${pm}`;
+    }
+
+    function getCpmPeriodLabel(periodKey) {
+      const [yStr, mStr] = periodKey.split("-");
+      const y = Number(yStr);
+      const m = Number(mStr) - 1;
+      const label = new Date(y, m, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+      const start = new Date(y, m - 1, 16);
+      const end = new Date(y, m, 15);
+      return `${label} (${formatShortDate(start)} – ${formatShortDate(end)})`;
+    }
+
+    function getRecentPeriods(count = 3) {
+      const now = new Date();
+      const baseKey = getCpmPeriodKey(now);
+      const [yStr, mStr] = baseKey.split("-");
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const d = new Date(Number(yStr), Number(mStr) - 1 - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        list.push({ key, label: getCpmPeriodLabel(key) });
+      }
+      return list;
+    }
+
     function startLiveClock() {
       stopLiveClock();
       const update = () => {
@@ -697,7 +795,6 @@
       }
     }
 
-    // RENDER CHECKLIST DINAMIS
     function renderChecklist(category) {
       const items = CHECKLIST_TEMPLATES[category] || CHECKLIST_TEMPLATES["Toilet"];
       checklistState = {};
@@ -753,7 +850,6 @@
       }
     }
 
-    // QR SCANNER OPSIONAL UNTUK LAPORAN
     async function stopReportQr() {
       if (repQrScanner && repQrScanner.isScanning) {
         try { await repQrScanner.stop(); } catch {}
@@ -791,7 +887,6 @@
       await startCamera("report", repFacingMode);
     });
 
-    // LOGIN TABS
     const tabStaff = document.getElementById("tab-staff");
     const tabAdmin = document.getElementById("tab-admin");
     const formLogin = document.getElementById("form-login");
@@ -925,14 +1020,12 @@
           const accuracyMeters = Math.round(pos.coords.accuracy || 0);
 
           const geofence = currentAreaData?.geofence || {};
-const areaLat = Number(currentAreaData?.lat ?? currentAreaData?.latitude ?? geofence.lat);
-const areaLng = Number(currentAreaData?.lng ?? currentAreaData?.longitude ?? geofence.lng);
-const radiusMeters = Number(currentAreaData?.radiusMeters ?? geofence.radiusMeters) > 0
-  ? Number(currentAreaData?.radiusMeters ?? geofence.radiusMeters)
-  : DEFAULT_RADIUS_METERS;
-const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence.maxOutOfRadiusMeters) > radiusMeters
-  ? Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence.maxOutOfRadiusMeters)
-  : YELLOW_MAX_METERS;
+          const areaLat = Number(currentAreaData?.lat ?? currentAreaData?.latitude ?? geofence.lat);
+          const areaLng = Number(currentAreaData?.lng ?? currentAreaData?.longitude ?? geofence.lng);
+          const rawRadius = Number(currentAreaData?.radiusMeters ?? geofence.radiusMeters);
+          const radiusMeters = rawRadius > 0 ? rawRadius : DEFAULT_RADIUS_METERS;
+          const rawMax = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence.maxOutOfRadiusMeters);
+          const maxYellowMeters = rawMax > radiusMeters ? rawMax : YELLOW_MAX_METERS;
 
           gpsState = {
             ok: true,
@@ -1016,6 +1109,126 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     }
+
+    // FETCH LOG ABSENSI & EVALUASI STATUS SHIFT / LEMBUR
+    async function fetchAndEvaluateAttendanceState() {
+      if (!currentUser) return;
+      const q = query(collection(db, "attendance_logs"), where("uid", "==", currentUser.uid), limit(80));
+      const snap = await getDocs(q);
+      const logs = [];
+      snap.forEach((d) => logs.push({ id: d.id, ...d.data() }));
+      logs.sort((a, b) => getLogDate(b) - getLogDate(a));
+      cachedAttendanceLogs = logs;
+
+      const activeLogs = logs.filter((x) => !x.superseded);
+      const isSecurity = (currentProfile?.role || "cleaning") === "security";
+      const now = new Date();
+      const todayKey = toDateKey(now);
+
+      let openIn = null;
+      let matchedOut = null;
+
+      if (isSecurity) {
+        const recentIns = activeLogs.filter((x) => x.type === "IN" && (now - getLogDate(x)) <= 24 * 3600 * 1000);
+        const recentOuts = activeLogs.filter((x) => x.type === "OUT" && (now - getLogDate(x)) <= 24 * 3600 * 1000);
+        openIn = recentIns[0] || null;
+        if (openIn) {
+          const inTime = getLogDate(openIn);
+          matchedOut = recentOuts.find((o) => getLogDate(o) >= inTime) || null;
+        }
+      } else {
+        const todayIns = activeLogs.filter((x) => x.type === "IN" && toDateKey(getLogDate(x)) === todayKey);
+        const todayOuts = activeLogs.filter((x) => x.type === "OUT" && toDateKey(getLogDate(x)) === todayKey);
+        openIn = todayIns[0] || null;
+        matchedOut = todayOuts[0] || null;
+      }
+
+      const openOtIn = activeLogs.find((x) => x.type === "OT_IN" && toDateKey(getLogDate(x)) === todayKey) || null;
+      const openOtOut = activeLogs.find((x) => x.type === "OT_OUT" && toDateKey(getLogDate(x)) === todayKey) || null;
+
+      const isComplete = Boolean(openIn && matchedOut);
+      const hasOpenIn = Boolean(openIn && !matchedOut);
+
+      attendanceShiftState = {
+        isComplete,
+        hasOpenIn,
+        openInDoc: openIn,
+        openOtInDoc: openOtIn,
+        dayPair: { inDoc: openIn, outDoc: matchedOut, otInDoc: openOtIn, otOutDoc: openOtOut }
+      };
+
+      applyAttendanceButtonState();
+    }
+
+    function applyAttendanceButtonState() {
+      const btnIn = document.getElementById("att-type-in");
+      const btnOut = document.getElementById("att-type-out");
+      const otBox = document.getElementById("overtime-box");
+      const otSummary = document.getElementById("overtime-summary-text");
+      const submitBtn = document.getElementById("btn-submit-attendance");
+
+      isOvertimeMode = false;
+      document.getElementById("overtime-form").classList.add("hidden");
+
+      if (attendanceShiftState.isComplete) {
+        btnIn.disabled = true;
+        btnOut.disabled = true;
+        btnIn.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
+        btnOut.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
+
+        const inTime = formatShortTime(getLogDate(attendanceShiftState.dayPair.inDoc));
+        const outTime = formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc));
+        otSummary.textContent = `Masuk ${inTime} • Pulang ${outTime}. Gunakan Absensi Lembur jika ada tugas tambahan.`;
+        otBox.classList.remove("hidden");
+
+        selectedOvertimeType = attendanceShiftState.openOtInDoc && !attendanceShiftState.dayPair.otOutDoc ? "OT_OUT" : "OT_IN";
+        syncOvertimeButtons();
+        submitBtn.textContent = "Pilih Absensi Lembur di Atas";
+        submitBtn.disabled = true;
+        return;
+      }
+
+      otBox.classList.add("hidden");
+      btnIn.disabled = false;
+      btnOut.disabled = false;
+      submitBtn.textContent = "Kirim Absensi";
+
+      selectedAttType = attendanceShiftState.hasOpenIn ? "OUT" : "IN";
+      syncNormalAttButtons();
+    }
+
+    function syncNormalAttButtons() {
+      document.querySelectorAll(".att-type-btn").forEach((b) => {
+        if (b.disabled) return;
+        const active = b.dataset.type === selectedAttType;
+        b.className = active
+          ? "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white"
+          : "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
+      });
+    }
+
+    function syncOvertimeButtons() {
+      document.querySelectorAll(".ot-type-btn").forEach((b) => {
+        const active = b.dataset.ot === selectedOvertimeType;
+        b.className = active
+          ? "ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white"
+          : "ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300";
+      });
+    }
+
+    document.getElementById("btn-toggle-overtime").addEventListener("click", () => {
+      isOvertimeMode = true;
+      document.getElementById("overtime-form").classList.remove("hidden");
+      document.getElementById("btn-submit-attendance").textContent = "Kirim Absensi Lembur";
+      document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED";
+    });
+
+    document.querySelectorAll(".ot-type-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedOvertimeType = btn.dataset.ot;
+        syncOvertimeButtons();
+      });
+    });
 
     async function startCamera(mode, facingMode) {
       stopCamera();
@@ -1189,36 +1402,150 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       return data;
     }
 
+    // RENDER RIWAYAT ABSENSI (DIRINGKAS PER HARI + FILTER PERIODE CUT-OFF TGL 15)
+    function initPeriodDropdown() {
+      const sel = document.getElementById("att-period-select");
+      const periods = getRecentPeriods(3);
+      sel.innerHTML = periods.map((p, idx) =>
+        `<option value="${p.key}">${idx === 0 ? "Periode Berjalan: " : ""}${escapeHtml(p.label)}</option>`
+      ).join("");
+    }
+
+    function renderAttendanceHistory() {
+      const box = document.getElementById("att-history");
+      const selectedPeriod = document.getElementById("att-period-select").value || getCpmPeriodKey(new Date());
+      const currentPeriod = getCpmPeriodKey(new Date());
+      const isCurrentPeriod = selectedPeriod === currentPeriod;
+
+      const activeLogs = cachedAttendanceLogs.filter((x) => !x.superseded);
+      const filtered = activeLogs.filter((x) => getCpmPeriodKey(getLogDate(x)) === selectedPeriod);
+
+      if (!filtered.length) {
+        box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada data absensi pada periode ini.</p>`;
+        return;
+      }
+
+      // Kelompokkan per tanggal
+      const groups = new Map();
+      filtered.forEach((x) => {
+        const d = getLogDate(x);
+        const key = toDateKey(d);
+        if (!groups.has(key)) groups.set(key, { date: d, logs: [] });
+        groups.get(key).logs.push(x);
+      });
+
+      const dayKeys = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a));
+
+      // Ringkasan periode arsip (bukan bulan berjalan)
+      if (!isCurrentPeriod) {
+        let completeDays = 0;
+        let otCount = 0;
+        let pendingCount = 0;
+        const rows = dayKeys.map((k) => {
+          const g = groups.get(k);
+          const hasIn = g.logs.some((l) => l.type === "IN");
+          const hasOut = g.logs.some((l) => l.type === "OUT");
+          const hasOt = g.logs.some((l) => l.type === "OT_IN" || l.type === "OT_OUT");
+          if (hasIn && hasOut) completeDays++;
+          if (hasOt) otCount++;
+          if (g.logs.some((l) => l.approvalStatus !== "APPROVED")) pendingCount++;
+          return `<div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+            <span class="font-semibold text-slate-800">${formatShortDate(g.date)}</span>
+            <span class="text-[11px] text-slate-600">${hasIn && hasOut ? "Lengkap" : "Belum Lengkap"}${hasOt ? " • Lembur" : ""}</span>
+          </div>`;
+        });
+        box.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-white rounded-lg p-2 border border-slate-200">
+                <div class="text-sm font-bold text-slate-900">${completeDays}</div>
+                <div class="text-[10px] text-slate-500">Hari Lengkap</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-slate-200">
+                <div class="text-sm font-bold text-slate-900">${otCount}</div>
+                <div class="text-[10px] text-slate-500">Hari Lembur</div>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-slate-200">
+                <div class="text-sm font-bold text-amber-700">${pendingCount}</div>
+                <div class="text-[10px] text-slate-500">Menunggu</div>
+              </div>
+            </div>
+            <div class="pt-1">${rows.join("")}</div>
+          </div>
+        `;
+        return;
+      }
+
+      // Periode berjalan: 1 kartu ringkas per hari (klik untuk buka detail)
+      box.innerHTML = dayKeys.map((k) => {
+        const g = groups.get(k);
+        const sorted = [...g.logs].sort((a, b) => getLogDate(a) - getLogDate(b));
+        const inLog = sorted.find((l) => l.type === "IN");
+        const outLog = [...sorted].reverse().find((l) => l.type === "OUT");
+        const otLogs = sorted.filter((l) => l.type === "OT_IN" || l.type === "OT_OUT");
+
+        const inText = inLog ? formatShortTime(getLogDate(inLog)) : "-";
+        const outText = outLog ? formatShortTime(getLogDate(outLog)) : "-";
+        const isComplete = Boolean(inLog && outLog);
+        const hasPending = sorted.some((l) => l.approvalStatus !== "APPROVED");
+
+        const statusBadge = isComplete
+          ? (hasPending
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">LENGKAP • MENUNGGU</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">LENGKAP</span>`)
+          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">BELUM PULANG</span>`;
+
+        const detailItems = sorted.map((l) => {
+          const labelMap = {
+            IN: "Masuk",
+            OUT: "Pulang",
+            OT_IN: "Lembur Masuk",
+            OT_OUT: "Lembur Pulang"
+          };
+          const linkHtml = l.photoViewUrl
+            ? ` • <a href="${escapeHtml(l.photoViewUrl)}" target="_blank" class="text-[#E30613] underline">Foto</a>`
+            : "";
+          const noteHtml = l.overtimeNote ? `<div class="text-[10px] text-amber-800">Ket: ${escapeHtml(l.overtimeNote)}</div>` : "";
+          return `<div class="border-t border-slate-200 pt-1.5 mt-1.5 text-[11px]">
+            <div class="flex justify-between font-semibold text-slate-800">
+              <span>${labelMap[l.type] || l.type} • ${formatShortTime(getLogDate(l))}</span>
+              <span>${l.approvalStatus === "APPROVED" ? "DISETUJUI" : "MENUNGGU"}</span>
+            </div>
+            <div class="text-[10px] text-slate-500">${escapeHtml(l.locationLabel || l.areaName || "-")}${linkHtml}</div>
+            ${noteHtml}
+          </div>`;
+        }).join("");
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <button type="button" class="att-day-toggle w-full text-left space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-[11px] text-slate-700">
+                Masuk <b>${inText}</b> • Pulang <b>${outText}</b>${otLogs.length ? ` • Lembur (${otLogs.length})` : ""}
+              </div>
+            </button>
+            <div class="att-day-detail hidden">${detailItems}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".att-day-toggle").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.nextElementSibling?.classList.toggle("hidden");
+        });
+      });
+    }
+
     async function loadAttendanceHistory() {
       const box = document.getElementById("att-history");
       if (!currentUser) return;
       box.innerHTML = `<p class="text-[11px] text-slate-400">Memuat riwayat absensi...</p>`;
       try {
-        const q = query(collection(db, "attendance_logs"), where("uid", "==", currentUser.uid), limit(15));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada riwayat absensi.</p>`;
-          return;
-        }
-        const rows = [];
-        snap.forEach((d) => {
-          const x = d.data();
-          const jenis = x.type === "OUT" ? "PULANG" : "MASUK";
-          const statusLabel = x.approvalStatus === "APPROVED" ? "DISETUJUI" : "MENUNGGU";
-          rows.push(
-            `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-900">Absen ${jenis}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${
-                  x.approvalStatus === "APPROVED" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
-                }">${statusLabel}</span>
-              </div>
-              <div class="text-[11px] text-slate-600">${escapeHtml(x.clientTimestamp || "-")}</div>
-              <div class="text-[11px] text-slate-500 leading-snug">${escapeHtml(x.locationLabel || x.areaName || "-")}</div>
-            </div>`
-          );
-        });
-        box.innerHTML = rows.join("");
+        await fetchAndEvaluateAttendanceState();
+        renderAttendanceHistory();
       } catch (err) {
         console.warn("Riwayat absensi belum bisa dibaca:", err);
         box.innerHTML = `<p class="text-[11px] text-slate-400">Riwayat belum tersedia (cek izin baca attendance_logs).</p>`;
@@ -1230,22 +1557,24 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       if (!currentUser) return;
       box.innerHTML = `<p class="text-[11px] text-slate-400">Memuat riwayat laporan cleaning...</p>`;
       try {
-        const q = query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(15));
+        const q = query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(20));
         const snap = await getDocs(q);
         if (snap.empty) {
           box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning.</p>`;
           return;
         }
-        const rows = [];
-        snap.forEach((d) => {
-          const x = d.data();
+        const items = [];
+        snap.forEach((d) => items.push(d.data()));
+        items.sort((a, b) => getLogDate(b) - getLogDate(a));
+
+        box.innerHTML = items.map((x) => {
           const issueCount = Number(x.issueCount || 0);
           const statusBadge = issueCount === 0
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">NORMAL</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${issueCount} TEMUAN</span>`;
           const subText = x.subArea ? ` (${escapeHtml(x.subArea)})` : "";
-          rows.push(
-            `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+          return `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-slate-900">${escapeHtml(x.category || "Laporan")}${subText} • ${escapeHtml(x.spot || "-")}</span>
                 ${statusBadge}
@@ -1253,10 +1582,9 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
               <div class="text-[11px] text-slate-600">${escapeHtml(x.clientTimestamp || "-")}</div>
               <div class="text-[11px] text-slate-500 leading-snug">${escapeHtml(x.locationLabel || x.areaName || "-")}</div>
               ${x.notes ? `<div class="text-[11px] text-slate-700">${escapeHtml(x.notes)}</div>` : ""}
-            </div>`
-          );
-        });
-        box.innerHTML = rows.join("");
+            </div>
+          `;
+        }).join("");
       } catch (err) {
         console.warn("Riwayat laporan belum bisa dibaca:", err);
         box.innerHTML = `<p class="text-[11px] text-slate-400">Riwayat laporan belum tersedia (cek rules cleaning_reports).</p>`;
@@ -1279,10 +1607,11 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       const role = currentProfile?.role || "cleaning";
       document.getElementById("security-checkpoint-box").classList.toggle("hidden", role !== "security");
       document.getElementById("att-role-hint").textContent = role === "security"
-        ? "Alur Security: kamera depan aktif, perhatikan shift lintas hari."
+        ? "Alur Security: kamera depan aktif, pencocokan shift 24 jam."
         : "Alur Cleaning: kamera depan aktif untuk selfie & latar belakang area.";
 
       refreshGps();
+      await fetchAndEvaluateAttendanceState();
       await startCamera("attendance", "user");
     });
 
@@ -1309,10 +1638,12 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
 
     document.getElementById("btn-open-history").addEventListener("click", async () => {
       await hideAllSubPanels();
+      initPeriodDropdown();
       document.getElementById("history-panel").classList.remove("hidden");
       await Promise.all([loadAttendanceHistory(), loadReportHistory()]);
     });
 
+    document.getElementById("att-period-select").addEventListener("change", renderAttendanceHistory);
     document.getElementById("btn-close-attendance").addEventListener("click", hideAllSubPanels);
     document.getElementById("btn-close-report").addEventListener("click", hideAllSubPanels);
     document.getElementById("btn-close-history").addEventListener("click", hideAllSubPanels);
@@ -1323,6 +1654,7 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
 
     document.getElementById("hist-tab-att").addEventListener("click", () => {
       document.getElementById("att-history").classList.remove("hidden");
+      document.getElementById("att-period-bar").classList.remove("hidden");
       document.getElementById("rep-history").classList.add("hidden");
       document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
       document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
@@ -1331,19 +1663,16 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
     document.getElementById("hist-tab-rep").addEventListener("click", () => {
       document.getElementById("rep-history").classList.remove("hidden");
       document.getElementById("att-history").classList.add("hidden");
+      document.getElementById("att-period-bar").classList.add("hidden");
       document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
       document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
     });
 
     document.querySelectorAll(".att-type-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled) return;
         selectedAttType = btn.dataset.type;
-        document.querySelectorAll(".att-type-btn").forEach((b) => {
-          const active = b.dataset.type === selectedAttType;
-          b.className = active
-            ? "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white"
-            : "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200";
-        });
+        syncNormalAttButtons();
       });
     });
 
@@ -1351,10 +1680,16 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
 
     function openConfirmModal(draft) {
       pendingDraft = draft;
+      const badgeMap = {
+        IN: "MASUK",
+        OUT: "PULANG",
+        OT_IN: "LEMBUR MASUK",
+        OT_OUT: "LEMBUR PULANG"
+      };
       document.getElementById("confirm-title").textContent =
         draft.kind === "report" ? "Ringkasan Laporan Cleaning" : "Ringkasan Absensi";
       document.getElementById("confirm-type-badge").textContent =
-        draft.kind === "report" ? "LAPORAN" : (draft.type === "OUT" ? "PULANG" : "MASUK");
+        draft.kind === "report" ? "LAPORAN" : (badgeMap[draft.type] || draft.type);
       document.getElementById("confirm-photo-preview").src = draft.photoDataUrl;
       document.getElementById("confirm-sender").textContent = `${draft.nama} (NIK: ${draft.nik})`;
       document.getElementById("confirm-time").textContent = draft.timeStr;
@@ -1377,6 +1712,22 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
           ${draft.notes ? `<div class="text-[11px] text-slate-600">Catatan: ${escapeHtml(draft.notes)}</div>` : ""}
         `;
         extraBox.classList.remove("hidden");
+      } else if (draft.isOvertime) {
+        extraBox.innerHTML = `
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-500">Status Lembur</span>
+            <span class="font-bold text-amber-800 text-right">MENUNGGU PERSETUJUAN</span>
+          </div>
+          <div class="text-[11px] text-slate-700">Keterangan: ${escapeHtml(draft.overtimeNote)}</div>
+        `;
+        extraBox.classList.remove("hidden");
+      } else if (draft.replaceOpenIn) {
+        extraBox.innerHTML = `
+          <div class="text-[11px] text-amber-800 font-semibold">
+            Peringatan: Absen masuk sebelumnya akan ditandai digantikan (superseded) dan diperbarui dengan absen masuk ini.
+          </div>
+        `;
+        extraBox.classList.remove("hidden");
       } else {
         extraBox.classList.add("hidden");
         extraBox.innerHTML = "";
@@ -1385,10 +1736,11 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       document.getElementById("modal-confirm-att").classList.remove("hidden");
     }
 
-    // KIRIM ABSENSI -> RINGKASAN
+    // KIRIM ABSENSI / LEMBUR -> RINGKASAN
     document.getElementById("btn-submit-attendance").addEventListener("click", async () => {
       const reason = document.getElementById("att-reason").value.trim();
       const checkpoint = document.getElementById("att-checkpoint").value.trim();
+      const overtimeNote = document.getElementById("att-overtime-note").value.trim();
 
       if (!gpsState.ok || gpsState.zone === "RED") {
         setBanner("att-banner", "err", "Lokasi GPS belum valid atau berada di Zona Merah. Tidak dapat mengirim absensi.");
@@ -1397,6 +1749,26 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       if (gpsState.zone === "YELLOW" && !reason) {
         setBanner("att-banner", "warn", "Anda berada di Zona Kuning (di luar radius). Wajib mengisi alasan.");
         return;
+      }
+
+      if (isOvertimeMode) {
+        if (!overtimeNote) {
+          setBanner("att-banner", "warn", "Wajib mengisi Keterangan Lembur (contoh: Perintah lembur atasan / ganti shift).");
+          return;
+        }
+      } else if (attendanceShiftState.isComplete) {
+        setBanner("att-banner", "warn", "Absensi hari ini sudah lengkap. Gunakan Absensi Lembur.");
+        return;
+      }
+
+      const typeToSend = isOvertimeMode ? selectedOvertimeType : selectedAttType;
+      const replaceOpenIn = !isOvertimeMode && typeToSend === "IN" && attendanceShiftState.hasOpenIn;
+
+      if (replaceOpenIn) {
+        const ok = confirm(
+          "Anda sudah melakukan Absen Masuk sebelumnya. Jika melanjutkan, absen masuk lama akan digantikan dan diperbarui dengan absen masuk terbaru. Lanjutkan?"
+        );
+        if (!ok) return;
       }
 
       try {
@@ -1408,7 +1780,10 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
           photoDataUrl,
           reason,
           checkpoint,
-          type: selectedAttType,
+          type: typeToSend,
+          isOvertime: isOvertimeMode,
+          overtimeNote: isOvertimeMode ? overtimeNote : null,
+          replaceOpenIn,
           nama: currentProfile?.nama || currentUser?.email || "-",
           nik: currentProfile?.nik || "-",
           timeStr: now.toLocaleString("id-ID", { hour12: false })
@@ -1457,7 +1832,6 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       }
     });
 
-    // ULANG
     document.getElementById("btn-retake-att").addEventListener("click", async () => {
       const kind = pendingDraft?.kind || "attendance";
       pendingDraft = null;
@@ -1469,7 +1843,6 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       }
     });
 
-    // KIRIM KE GOOGLE DRIVE + FIRESTORE
     document.getElementById("btn-confirm-send-att").addEventListener("click", async () => {
       if (!pendingDraft) return;
       const sendBtn = document.getElementById("btn-confirm-send-att");
@@ -1508,6 +1881,7 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
             photoThumbUrl: uploadRes.thumbUrl || null,
             source: "portal_web",
             clientTimestamp: draft.timeStr,
+            createdAtMs: draft.now.getTime(),
             createdAt: serverTimestamp()
           });
 
@@ -1523,7 +1897,8 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
           const fileName = `ABS_${draft.type}_${draft.nik}_${Date.now()}.jpg`;
           const uploadRes = await uploadPhotoToDrive("Absensi", draft.photoDataUrl, fileName);
 
-          await addDoc(collection(db, "attendance_logs"), {
+          const approvalStatus = draft.isOvertime ? "PENDING" : gpsState.approvalStatus;
+          const docRef = await addDoc(collection(db, "attendance_logs"), {
             uid: currentUser.uid,
             nik: draft.nik,
             nama: draft.nama,
@@ -1535,6 +1910,9 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
             locationLabel: gpsState.locationLabel || "",
             checkpoint: draft.checkpoint || null,
             type: draft.type,
+            isOvertime: Boolean(draft.isOvertime),
+            overtimeNote: draft.overtimeNote || null,
+            superseded: false,
             lat: gpsState.lat,
             lng: gpsState.lng,
             accuracyMeters: gpsState.accuracyMeters,
@@ -1542,25 +1920,45 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
             radiusMeters: gpsState.radiusMeters,
             zone: gpsState.zone,
             radiusStatus: gpsState.radiusStatus,
-            approvalStatus: gpsState.approvalStatus,
+            approvalStatus,
             outOfRadiusReason: draft.reason || null,
             photoFileId: uploadRes.fileId || null,
             photoViewUrl: uploadRes.viewUrl || null,
             photoThumbUrl: uploadRes.thumbUrl || null,
             source: "portal_web",
             clientTimestamp: draft.timeStr,
+            createdAtMs: draft.now.getTime(),
             createdAt: serverTimestamp()
           });
 
+          if (draft.replaceOpenIn && attendanceShiftState.openInDoc?.id) {
+            try {
+              await updateDoc(doc(db, "attendance_logs", attendanceShiftState.openInDoc.id), {
+                superseded: true,
+                replacedBy: docRef.id,
+                supersededAt: serverTimestamp()
+              });
+            } catch (e) {
+              console.warn("Gagal menandai log lama superseded (cek rules update):", e);
+            }
+          }
+
           document.getElementById("modal-confirm-att").classList.add("hidden");
           document.getElementById("att-reason").value = "";
+          document.getElementById("att-overtime-note").value = "";
           await hideAllSubPanels();
 
-          const isOut = draft.type === "OUT";
-          document.getElementById("success-badge").textContent = isOut ? "KEPULANGAN TERVERIFIKASI" : "KEHADIRAN TERVERIFIKASI";
-          document.getElementById("success-message").textContent = isOut
-            ? `Terima kasih, ${draft.nama}. Kepulangan Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat beristirahat dan hati-hati di jalan.`
-            : `Terima kasih, ${draft.nama}. Kehadiran Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat menjalankan tugas dan semoga sehat selalu.`;
+          if (draft.isOvertime) {
+            document.getElementById("success-badge").textContent = "LEMBUR TERCATAT (MENUNGGU)";
+            document.getElementById("success-message").textContent =
+              `Terima kasih, ${draft.nama}. Absensi lembur Anda telah tercatat dengan status MENUNGGU persetujuan atasan/admin. Rinciannya tersedia di Riwayat.`;
+          } else {
+            const isOut = draft.type === "OUT";
+            document.getElementById("success-badge").textContent = isOut ? "KEPULANGAN TERVERIFIKASI" : "KEHADIRAN TERVERIFIKASI";
+            document.getElementById("success-message").textContent = isOut
+              ? `Terima kasih, ${draft.nama}. Kepulangan Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat beristirahat dan hati-hati di jalan.`
+              : `Terima kasih, ${draft.nama}. Kehadiran Anda telah terverifikasi di sistem CPM. Rinciannya tersedia di Riwayat Absensi. Selamat menjalankan tugas dan semoga sehat selalu.`;
+          }
         }
 
         document.getElementById("modal-success-att").classList.remove("hidden");
@@ -1580,6 +1978,7 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
     document.getElementById("btn-success-history").addEventListener("click", async () => {
       document.getElementById("modal-success-att").classList.add("hidden");
       await hideAllSubPanels();
+      initPeriodDropdown();
       document.getElementById("history-panel").classList.remove("hidden");
       await Promise.all([loadAttendanceHistory(), loadReportHistory()]);
     });
@@ -1588,7 +1987,6 @@ const maxYellowMeters = Number(currentAreaData?.maxOutOfRadiusMeters ?? geofence
       document.getElementById("modal-success-att").classList.add("hidden");
     });
 
-    // AUTH & ADMIN
     onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
       if (!user) {
