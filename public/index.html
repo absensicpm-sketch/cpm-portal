@@ -4,80 +4,120 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CPM CONTROL SYSTEM</title>
+  <link rel="icon" type="image/png" href="./Logo%20CPM%20Transparan.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
-    body { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    .wm-grad-white { background: linear-gradient(to top, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.88) 55%, rgba(255,255,255,0) 100%); }
-    .menu-shadow { box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.22); }
-    .zone-green { background-color: #f0fdf4; border-color: #86efac; color: #14532d; }
-    .zone-yellow { background-color: #fefce8; border-color: #fde047; color: #713f12; }
-    .zone-red { background-color: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
-    .zone-neutral { background-color: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
-    .menu-shadow { box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.22); }
-    .zone-green { background-color: #f0fdf4; border-color: #86efac; color: #14532d; }
-    .zone-yellow { background-color: #fefce8; border-color: #fde047; color: #713f12; }
-    .zone-red { background-color: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
-    .zone-neutral { background-color: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      font-family: 'Poppins', sans-serif;
+      background-color: #f4f6f9;
+    }
+    .cpm-card-red {
+      background-color: #E30613;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(227, 6, 19, 0.22);
+    }
+    .cpm-btn-yellow {
+      background-color: #8f040d;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      transition: all 0.2s ease;
+    }
+    .cpm-btn-yellow:hover {
+      background-color: #6e030a;
+    }
+    .cpm-main-header {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffffff 58%, #fef2f2 100%);
+      border-bottom: 1px solid #fecdd3;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
     .cpm-header-grad {
       background: linear-gradient(90deg, #ff6b6b 0%, #e30613 52%, #8f040d 100%);
     }
+    .cpm-menu-shadow, .menu-shadow {
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.22);
+    }
+    .zone-green { background-color: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .zone-yellow { background-color: #fefce8; border-color: #fde047; color: #713f12; }
+    .zone-red { background-color: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .zone-neutral { background-color: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    .wm-grad-white {
+      background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.84) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+    #rep-qr-reader {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
-  <div id="view-loading" class="min-h-screen flex items-center justify-center p-6">
-    <div class="bg-white rounded-2xl shadow px-6 py-5 text-center space-y-2">
-      <div class="w-8 h-8 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto"></div>
-      <p id="loading-text" class="text-xs font-semibold text-slate-700">Memuat CPM CONTROL SYSTEM...</p>
-    </div>
+<body class="min-h-dvh flex flex-col items-center justify-center px-4 py-6 text-slate-800">
+
+  <!-- LOADING -->
+  <div id="view-loading" class="text-center mx-auto my-auto">
+    <div class="w-10 h-10 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+    <p id="loading-text" class="text-sm text-slate-600">Memuat CPM CONTROL SYSTEM...</p>
   </div>
 
-  <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50">
-    <div class="w-full max-w-sm space-y-3">
-      <div class="flex flex-col items-center text-center gap-2 pt-1">
-        <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-24 h-24 object-contain" />
-        <h1 class="text-lg font-extrabold tracking-wide text-slate-900">CPM CONTROL SYSTEM</h1>
+  <!-- 1. LOGIN VIEW (VERSI LAMA BERLOGO) -->
+  <div id="view-login" class="hidden w-full max-w-sm mx-auto my-auto flex flex-col items-center">
+    <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-32 h-32 object-contain mx-auto mb-2" />
+    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-wide text-center mb-4">CPM CONTROL SYSTEM</h1>
+
+    <div class="w-full cpm-card-red rounded-2xl p-5 sm:p-6">
+      <h2 class="text-sm sm:text-base font-bold text-center tracking-wide mb-4">PORTAL MASUK SISTEM</h2>
+
+      <div class="grid grid-cols-2 gap-1 bg-black/25 p-1 rounded-lg mb-4">
+        <button type="button" id="tab-staff" class="py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition">
+          Staf (NIK)
+        </button>
+        <button type="button" id="tab-admin" class="py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition">
+          Admin / Manager
+        </button>
       </div>
 
-      <div class="bg-[#E30613] rounded-2xl shadow-xl p-5 text-white space-y-4">
-        <div class="text-center text-xs font-extrabold tracking-wider uppercase">PORTAL MASUK SISTEM</div>
+      <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-amber-100 text-slate-900 text-xs font-semibold border border-amber-300"></div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-[#99040d] p-1 rounded-xl">
-          <button type="button" id="tab-staff" class="py-2 rounded-lg text-xs font-bold bg-white text-[#E30613] shadow-sm transition">Staf (NIK)</button>
-          <button type="button" id="tab-admin" class="py-2 rounded-lg text-xs font-semibold text-white/90 hover:text-white transition">Admin / Manager</button>
+      <form id="form-login" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-white mb-1">NIK</label>
+          <input id="login-nik" type="text" required placeholder="Masukkan NIK (contoh: 9002)"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
         </div>
-
-        <div id="login-error" class="hidden p-2.5 rounded-lg bg-red-950/60 border border-red-200/40 text-red-100 text-xs"></div>
-
-        <form id="form-login" class="space-y-3">
-          <div class="space-y-1">
-            <label for="login-nik" class="block text-[11px] font-semibold text-white/95">NIK</label>
-            <input id="login-nik" type="text" required placeholder="NIK" class="w-full px-3 py-2.5 rounded-lg border border-red-200/40 bg-slate-100 text-slate-900 text-xs font-medium focus:outline-none focus:bg-white" />
-          </div>
-          <div class="space-y-1">
-            <label for="login-pass" class="block text-[11px] font-semibold text-white/95">Password / PIN</label>
-            <input id="login-pass" type="password" required placeholder="Password / PIN" class="w-full px-3 py-2.5 rounded-lg border border-red-200/40 bg-white text-slate-900 text-xs font-medium focus:outline-none" />
-          </div>
-          <button type="submit" id="btn-login" class="w-full bg-[#6b0309] hover:bg-[#520207] text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 transition">
-            <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            <span id="btn-login-text">Masuk Aplikasi</span>
-          </button>
-        </form>
-
-        <div id="panel-google-login" class="hidden space-y-3 pt-1">
-          <p class="text-center text-[11px] leading-relaxed text-white/95">
-            Khusus Admin, HRD, SPV/Manager, Finance, dan Dirut menggunakan akun Google yang terdaftar.
-          </p>
-          <button type="button" id="btn-google-login" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 shadow-sm transition">
-            <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
-            <span id="btn-google-text">Masuk dengan Google</span>
-          </button>
+        <div>
+          <label class="block text-xs font-semibold text-white mb-1">Password / PIN</label>
+          <input id="login-pass" type="password" required placeholder="Masukkan kata sandi (default: 123456)"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
         </div>
+        <button type="submit" id="btn-login" class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+          <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-login-text">Masuk Aplikasi</span>
+        </button>
+      </form>
+
+      <div id="panel-google-login" class="hidden space-y-3 text-center">
+        <p class="text-xs text-white/90">
+          Khusus Admin, HRD, SPV/Manager, Finance, dan Dirut menggunakan akun Google yang terdaftar.
+        </p>
+        <button type="button" id="btn-google-login"
+          class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 font-semibold py-2.5 rounded-lg text-sm transition shadow">
+          <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-google-text">Masuk dengan Google</span>
+        </button>
       </div>
-
-      <p class="text-center text-[10px] tracking-wide text-slate-400">© 2026 CPM MANAGEMENT SYSTEM</p>
     </div>
-  </div>
-  </div>
+
+    <footer class="mt-5 text-center text-xs text-slate-500">&copy; 2026 CPM MANAGEMENT SYSTEM</footer>
   </div>
 
   <div id="view-change-pass" class="hidden min-h-screen flex items-center justify-center p-4">
