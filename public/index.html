@@ -84,8 +84,9 @@
           <input id="login-pass" type="password" required placeholder="Masukkan kata sandi (default: 123456)"
             class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
         </div>
-        <button type="submit" id="btn-login" class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow">
-          Masuk Aplikasi
+        <button type="submit" id="btn-login" class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+          <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-login-text">Masuk Aplikasi</span>
         </button>
       </form>
 
@@ -340,37 +341,9 @@
             <textarea id="rep-notes" rows="2" placeholder="Contoh: Kondisi aman / tuliskan rincian jika ada item bermasalah."
               class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
           </div>
-
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-700">Kamera Bukti Laporan</span>
-            <button type="button" id="btn-toggle-rep-camera" class="text-[11px] font-semibold text-[#E30613] hover:underline">
-              Ganti Kamera (Belakang/Depan)
-            </button>
-          </div>
-
-          <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
-            <video id="rep-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <canvas id="rep-canvas" class="hidden"></canvas>
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
-              <div class="flex items-center gap-2">
-                <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-11 h-11 object-contain shrink-0" />
-                <div class="min-w-0 flex-1 leading-none">
-                  <div id="rep-wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
-                  <div id="rep-wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
-                  <div id="rep-wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">
-                    Lokasi: Memuat GPS...
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" id="btn-submit-report" class="w-full bg-[#E30613] hover:bg-[#b80510] text-white font-bold py-3 rounded-xl text-sm transition shadow">
-            Tinjau &amp; Kirim Laporan
-          </button>
         </div>
 
-        <!-- SUB-MODUL 2: PAKET EKSPEDISI (TANPA LOG TERPISAH, KAMERA AKTIF SAAT SIMPAN) -->
+        <!-- SUB-MODUL 2: PAKET EKSPEDISI -->
         <div id="sec-panel-paket" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Input Paket Ekspedisi (Surat / Barang)</h4>
           <p class="text-[11px] text-slate-500">Paket yang belum diserahkan dapat dipantau &amp; diserahkan langsung di tab <b>Riwayat Laporan</b>.</p>
@@ -384,20 +357,17 @@
           </div>
           <input id="pkg-recipient" type="text" placeholder="Tujuan / Penerima (contoh: Dept Finance)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           <input id="pkg-notes" type="text" placeholder="Keterangan paket (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
-          <button type="button" id="btn-save-pkg" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
-            Simpan Paket Masuk (Foto Watermark)
-          </button>
         </div>
 
-        <!-- SUB-MODUL 3: DAFTAR TAMU (KOLOM BERTEMU / DIVISI, TANPA LOG TERPISAH) -->
+        <!-- SUB-MODUL 3: DAFTAR TAMU -->
         <div id="sec-panel-tamu" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Daftar Tamu &amp; Kendaraan Tamu</h4>
           <p class="text-[11px] text-slate-500">Tamu aktif &amp; tombol <b>Catat Keluar</b> tersedia di tab <b>Riwayat Laporan</b>.</p>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="guest-name" type="text" placeholder="Nama Tamu" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
             <input id="guest-company" type="text" placeholder="Asal / Perusahaan" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="guest-purpose" type="text" placeholder="Keperluan (contoh: Meeting)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
             <input id="guest-meet" type="text" placeholder="Bertemu / Divisi (contoh: Pak Aris HRD)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
@@ -417,7 +387,7 @@
           </button>
         </div>
 
-        <!-- SUB-MODUL 5: KONTROL MOBIL INVENTARIS & STAF KLIEN (TANPA LOG TERPISAH) -->
+        <!-- SUB-MODUL 5: KONTROL MOBIL INVENTARIS & STAF KLIEN -->
         <div id="sec-panel-kendaraan" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Kontrol Kendaraan Inventaris &amp; Staf Klien</h4>
           <p class="text-[11px] text-slate-500">Kendaraan yang belum kembali &amp; tombol <b>Catat Masuk</b> ada di tab <b>Riwayat Laporan</b>.</p>
@@ -437,7 +407,7 @@
           </button>
         </div>
 
-        <!-- SUB-MODUL 6: SERAH TERIMA SHIFT (DARI SHIFT -> KE SHIFT) -->
+        <!-- SUB-MODUL 6: SERAH TERIMA SHIFT -->
         <div id="sec-panel-apel" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Serah Terima Shift (Foto Apel)</h4>
           <div class="grid grid-cols-2 gap-2">
@@ -470,12 +440,9 @@
           </div>
           <textarea id="handover-notes" rows="2" placeholder="Keterangan apel / mutasi / kejadian penting"
             class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"></textarea>
-          <button type="button" id="btn-save-handover" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
-            Simpan Serah Terima Shift (Foto Watermark)
-          </button>
         </div>
 
-        <!-- SUB-MODUL 7: ANGGOTA & JADWAL SHIFT (READ-ONLY UNTUK SECURITY, EDIT UNTUK MANAGER/SPV/ADMIN) -->
+        <!-- SUB-MODUL 7: ANGGOTA & JADWAL SHIFT -->
         <div id="sec-panel-jadwal" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Jadwal Shift Anggota Area</h4>
           <div id="roster-readonly-view" class="space-y-2 text-xs"></div>
@@ -505,6 +472,37 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- KAMERA LIVE BERSAMA (CLEANING, TITIK POS, PAKET EKSPEDISI, SERAH TERIMA SHIFT) -->
+        <div id="shared-camera-section" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="rep-camera-label" class="text-[11px] font-semibold text-slate-700">Kamera Bukti Laporan</span>
+            <button type="button" id="btn-toggle-rep-camera" class="text-[11px] font-semibold text-[#E30613] hover:underline">
+              Ganti Kamera (Belakang/Depan)
+            </button>
+          </div>
+
+          <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
+            <video id="rep-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <canvas id="rep-canvas" class="hidden"></canvas>
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
+              <div class="flex items-center gap-2">
+                <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-11 h-11 object-contain shrink-0" />
+                <div class="min-w-0 flex-1 leading-none">
+                  <div id="rep-wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
+                  <div id="rep-wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
+                  <div id="rep-wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">
+                    Lokasi: Memuat GPS...
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="btn-submit-report" class="w-full bg-[#E30613] hover:bg-[#b80510] text-white font-bold py-3 rounded-xl text-sm transition shadow">
+            Tinjau &amp; Kirim Laporan
+          </button>
         </div>
       </div>
 
@@ -599,7 +597,7 @@
     </div>
   </div>
 
-  <!-- MODAL SERAH TERIMA PAKET (NAMA PENERIMA + FOTO WATERMARK) -->
+  <!-- MODAL SERAH TERIMA PAKET -->
   <div id="modal-handover-pkg" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-5 space-y-3">
       <h3 class="text-sm font-bold text-slate-900">Serah Terima Paket</h3>
@@ -608,10 +606,10 @@
         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Penerima Paket (Wajib)</label>
         <input id="pkg-receiver-name" type="text" placeholder="Contoh: Ibu Rina (Finance)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
       </div>
-      <p class="text-[11px] text-slate-500">Petugas yang menyerahkan otomatis tercatat dari akun Anda. Foto bukti ber-watermark akan diambil saat simpan.</p>
+      <p class="text-[11px] text-slate-500">Petugas yang menyerahkan otomatis tercatat dari akun Anda. Kamera live akan dibuka untuk foto bukti ber-watermark.</p>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" id="btn-cancel-pkg-handover" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Batal</button>
-        <button type="button" id="btn-confirm-pkg-handover" class="py-2.5 rounded-xl bg-[#E30613] text-white text-xs font-bold">Foto &amp; Serahkan</button>
+        <button type="button" id="btn-confirm-pkg-handover" class="py-2.5 rounded-xl bg-[#E30613] text-white text-xs font-bold">Buka Kamera</button>
       </div>
     </div>
   </div>
@@ -627,6 +625,19 @@
       <div class="grid grid-cols-2 gap-2.5 pt-1">
         <button type="button" id="btn-success-history" class="py-2.5 rounded-xl border border-slate-300 text-slate-800 text-xs font-bold">Lihat di Riwayat</button>
         <button type="button" id="btn-success-done" class="py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW FOTO -->
+  <div id="modal-photo-view" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-xl">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <span id="photo-view-title" class="text-xs font-bold">Bukti Foto</span>
+        <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-stone-900 text-[11px] font-bold">Tutup</button>
+      </div>
+      <div class="p-3 bg-slate-100">
+        <img id="photo-view-img" alt="Bukti Foto" class="w-full aspect-[3/4] object-cover rounded-xl bg-slate-900" />
       </div>
     </div>
   </div>
@@ -714,9 +725,10 @@
     let selectedAttType = "IN", selectedOvertimeType = "OT_IN", isOvertimeMode = false;
     let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null };
     let cachedAttendanceLogs = [];
+    const expandedDays = new Set();
 
     let repFacingMode = "environment", repQrScanner = null, checklistState = {}, activeSecTab = "pos";
-    let pendingPkgHandoverId = null;
+    let pendingPkgHandoverId = null, pendingPkgHandoverReceiver = "";
 
     let gpsState = {
       ok: false, lat: null, lng: null, accuracyMeters: null, distanceMeters: null,
@@ -757,9 +769,15 @@
     function showSuccessModal(badge, message, openSecHistory = false) {
       document.getElementById("success-badge").textContent = badge;
       document.getElementById("success-message").textContent = message;
-      const histBtn = document.getElementById("btn-success-history");
-      histBtn.dataset.openSec = openSecHistory ? "1" : "0";
+      document.getElementById("btn-success-history").dataset.openSec = openSecHistory ? "1" : "0";
       document.getElementById("modal-success-att").classList.remove("hidden");
+    }
+
+    function openPhotoModal(title, url) {
+      if (!url) return;
+      document.getElementById("photo-view-title").textContent = title || "Bukti Foto";
+      document.getElementById("photo-view-img").src = url;
+      document.getElementById("modal-photo-view").classList.remove("hidden");
     }
 
     function getLogDate(x) {
@@ -882,15 +900,37 @@
     function switchSecuritySubTab(tab) {
       activeSecTab = tab;
       document.querySelectorAll(".sec-mod-btn").forEach((b) => {
-        const active = b.dataset.secTab === tab;
-        b.className = `${b.dataset.secTab === "jadwal" ? "col-span-2 " : ""}px-2.5 py-2 rounded-lg text-[11px] text-left transition ${
-          active ? "font-bold bg-[#E30613] text-white" : "font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
+        const isActive = b.dataset.secTab === tab;
+        const spanClass = b.dataset.secTab === "jadwal" ? "col-span-2 " : "";
+        b.className = `${spanClass}px-2.5 py-2 rounded-lg text-[11px] text-left transition ${
+          isActive
+            ? "font-bold bg-[#E30613] text-white shadow-sm"
+            : "font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
         }`;
       });
+
       document.getElementById("standard-report-form").classList.toggle("hidden", tab !== "pos");
       ["paket", "tamu", "inventaris", "kendaraan", "apel", "jadwal"].forEach((k) => {
         document.getElementById(`sec-panel-${k}`).classList.toggle("hidden", tab !== k);
       });
+
+      // Kamera live bersama aktif untuk: pos, paket, apel (dan cleaning)
+      const usesCamera = ["pos", "paket", "apel"].includes(tab);
+      document.getElementById("shared-camera-section").classList.toggle("hidden", !usesCamera);
+
+      const camLabel = document.getElementById("rep-camera-label");
+      const submitBtn = document.getElementById("btn-submit-report");
+      if (tab === "paket") {
+        camLabel.textContent = "Kamera Bukti Paket Masuk";
+        submitBtn.textContent = "Tinjau & Simpan Paket Masuk";
+      } else if (tab === "apel") {
+        camLabel.textContent = "Kamera Bukti Apel Serah Terima Shift";
+        submitBtn.textContent = "Tinjau & Simpan Serah Terima Shift";
+      } else {
+        camLabel.textContent = "Kamera Bukti Laporan";
+        submitBtn.textContent = "Tinjau & Kirim Laporan";
+      }
+
       if (tab === "jadwal") loadRosterView();
     }
 
@@ -916,8 +956,14 @@
       document.getElementById("rep-subarea-box").classList.toggle("hidden", sec || catSel.value !== "Area Umum");
       renderChecklist(catSel.value);
       renderInventoryChecklist();
-      if (sec) switchSecuritySubTab("pos");
-      else document.getElementById("standard-report-form").classList.remove("hidden");
+      if (sec) {
+        switchSecuritySubTab("pos");
+      } else {
+        document.getElementById("standard-report-form").classList.remove("hidden");
+        document.getElementById("shared-camera-section").classList.remove("hidden");
+        document.getElementById("rep-camera-label").textContent = "Kamera Bukti Laporan";
+        document.getElementById("btn-submit-report").textContent = "Tinjau & Kirim Laporan";
+      }
     }
 
     function renderChecklist(category) {
@@ -1007,24 +1053,7 @@
       return data;
     }
 
-    // 2. PAKET MASUK (BUKA KAMERA WATERMARK VIA MODAL KONFIRMASI)
-    document.getElementById("btn-save-pkg").addEventListener("click", async () => {
-      const courier = document.getElementById("pkg-courier").value.trim(), recipient = document.getElementById("pkg-recipient").value.trim();
-      if (!courier || !recipient) { setBanner("rep-banner", "warn", "Wajib isi ekspedisi dan penerima."); return; }
-      try {
-        if (!cameraStream) await startCamera("report", repFacingMode);
-        const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-        pendingDraft = {
-          kind: "pkg_in", now, photoDataUrl,
-          type: document.getElementById("pkg-type").value, courier, recipient,
-          notes: document.getElementById("pkg-notes").value.trim() || null,
-          nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false })
-        };
-        openConfirmModalUI("Ringkasan Paket Masuk", "PAKET", pendingDraft);
-      } catch (e) { setBanner("rep-banner", "err", e.message); }
-    });
-
-    // 3. TAMU MASUK (KOLOM BERTEMU / DIVISI)
+    // 3. TAMU MASUK
     document.getElementById("btn-save-guest").addEventListener("click", async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
       try {
@@ -1085,24 +1114,7 @@
       } finally { btn.disabled = false; }
     });
 
-    // 6. SERAH TERIMA SHIFT (DARI SHIFT -> KE SHIFT + FOTO WATERMARK)
-    document.getElementById("btn-save-handover").addEventListener("click", async () => {
-      const sender = document.getElementById("handover-sender").value.trim(), receiver = document.getElementById("handover-receiver").value.trim(), notes = document.getElementById("handover-notes").value.trim();
-      if (!sender || !receiver || !notes) { setBanner("rep-banner", "warn", "Wajib isi petugas menyerahkan, petugas menerima, dan keterangan apel."); return; }
-      try {
-        if (!cameraStream) await startCamera("report", repFacingMode);
-        const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-        pendingDraft = {
-          kind: "handover", now, photoDataUrl,
-          fromShift: document.getElementById("handover-from-shift").value, sender,
-          toShift: document.getElementById("handover-to-shift").value, receiver, notes,
-          nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false })
-        };
-        openConfirmModalUI("Ringkasan Serah Terima Shift", "APEL", pendingDraft);
-      } catch (e) { setBanner("rep-banner", "err", e.message); }
-    });
-
-    // 7. ANGGOTA & JADWAL SHIFT (READ-ONLY UNTUK SECURITY, EDIT UNTUK MANAGER/SPV/ADMIN)
+    // 7. ANGGOTA & JADWAL SHIFT
     async function loadRosterView() {
       const canEdit = canManageRoster();
       document.getElementById("roster-manager-box").classList.toggle("hidden", !canEdit);
@@ -1163,7 +1175,7 @@
       loadRosterView();
     });
 
-    // RIWAYAT TERPANDU (TERMASUK STATUS MENGGANTUNG SECURITY)
+    // RIWAYAT TERPADU SECURITY
     async function loadReportHistory() {
       const box = document.getElementById("rep-history");
       if (!isSecurityRole()) {
@@ -1171,11 +1183,13 @@
         const items = []; snap.forEach((d) => items.push(d.data()));
         items.sort((a, b) => getLogDate(b) - getLogDate(a));
         box.innerHTML = items.length ? items.map((x) => `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
             <div class="flex justify-between font-bold text-slate-900"><span>${escapeHtml(x.category || "Laporan")} • ${escapeHtml(x.spot || "-")}</span><span>${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}</span></div>
             <div class="text-[11px] text-slate-500">${escapeHtml(x.clientTimestamp || "-")}</div>
+            ${x.photoViewUrl ? `<button type="button" data-photo-url="${escapeHtml(x.photoViewUrl)}" data-photo-title="Inspeksi Cleaning • ${escapeHtml(x.spot || "")}" class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
           </div>
         `).join("") : `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning.</p>`;
+        bindPhotoButtons(box);
         return;
       }
 
@@ -1216,20 +1230,23 @@
       `;
 
       const feed = [];
-      posSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Titik Pos • ${x.spot || "-"}`, meta: `${x.clientTimestamp || ""} • ${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}` }); });
-      pkgs.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Paket ${x.status} • ${x.courier}`, meta: `Penerima: ${x.recipient}${x.handoverReceiver ? ` (Diserahkan ke ${x.handoverReceiver})` : ""}` }); });
+      posSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Titik Pos • ${x.spot || "-"}`, meta: `${x.clientTimestamp || ""} • ${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}`, photoUrl: x.photoViewUrl }); });
+      pkgs.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Paket ${x.status} • ${x.courier}`, meta: `Penerima: ${x.recipient}${x.handoverReceiver ? ` (Diserahkan ke ${x.handoverReceiver} oleh ${x.handoverByName || "-"})` : ""}`, photoUrl: x.handoverPhotoUrl || x.photoViewUrl }); });
       guests.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Tamu ${x.status} • ${x.name}`, meta: `Bertemu: ${x.meetWith || "-"} • ${x.checkInAt || ""}` }); });
       invSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Inventaris Pos • ${x.nama || ""}`, meta: `${x.clientTimestamp || ""} • ${x.issueCount || 0} temuan` }); });
       vehs.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Mobil ${x.status} • ${x.plate}`, meta: `${x.type} • ${x.user}` }); });
-      hoSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Apel ${x.fromShift || ""} → ${x.toShift || ""}`, meta: `${x.senderName || ""} → ${x.receiverName || ""}` }); });
+      hoSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Apel ${x.fromShift || ""} → ${x.toShift || ""}`, meta: `${x.senderName || ""} → ${x.receiverName || ""}`, photoUrl: x.photoViewUrl }); });
       feed.sort((a, b) => b.t - a.t);
 
       box.innerHTML = pendingHtml + feed.slice(0, 25).map((f) => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
           <div class="font-bold text-slate-900">${escapeHtml(f.title)}</div>
           <div class="text-[10px] text-slate-500">${escapeHtml(f.meta)}</div>
+          ${f.photoUrl ? `<button type="button" data-photo-url="${escapeHtml(f.photoUrl)}" data-photo-title="${escapeHtml(f.title)}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
         </div>
       `).join("");
+
+      bindPhotoButtons(box);
 
       box.querySelectorAll("[data-open-pkg]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1259,21 +1276,29 @@
       });
     }
 
+    function bindPhotoButtons(container) {
+      container.querySelectorAll("[data-photo-url]").forEach((btn) => {
+        btn.addEventListener("click", () => openPhotoModal(btn.dataset.photoTitle, btn.dataset.photoUrl));
+      });
+    }
+
+    document.getElementById("btn-close-photo-view").addEventListener("click", () => document.getElementById("modal-photo-view").classList.add("hidden"));
     document.getElementById("btn-cancel-pkg-handover").addEventListener("click", () => {
-      pendingPkgHandoverId = null; document.getElementById("modal-handover-pkg").classList.add("hidden");
+      pendingPkgHandoverId = null; pendingPkgHandoverReceiver = "";
+      document.getElementById("modal-handover-pkg").classList.add("hidden");
     });
 
     document.getElementById("btn-confirm-pkg-handover").addEventListener("click", async () => {
       const receiver = document.getElementById("pkg-receiver-name").value.trim();
       if (!receiver || !pendingPkgHandoverId) return;
+      pendingPkgHandoverReceiver = receiver;
       document.getElementById("modal-handover-pkg").classList.add("hidden");
       await hideAllSubPanels();
       configureReportFormByRole();
       document.getElementById("report-panel").classList.remove("hidden");
+      switchSecuritySubTab("paket");
+      setBanner("rep-banner", "info", `Arahkan kamera live ke bukti serah terima paket untuk ${receiver}, lalu klik Tinjau & Kirim.`);
       await startCamera("report", repFacingMode);
-      const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-      pendingDraft = { kind: "pkg_out", pkgId: pendingPkgHandoverId, receiver, now, photoDataUrl, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
-      openConfirmModalUI("Ringkasan Serah Terima Paket", "SERAH", pendingDraft);
     });
 
     function openConfirmModalUI(title, badge, draft) {
@@ -1301,12 +1326,36 @@
     });
 
     document.getElementById("btn-submit-report").addEventListener("click", async () => {
-      const sec = isSecurityRole(), category = document.getElementById("rep-category").value, spot = document.getElementById("rep-spot").value.trim(), notes = document.getElementById("rep-notes").value.trim(), issues = getChecklistIssues(category);
-      if (!spot) { setBanner("rep-banner", "warn", "Wajib isi titik/pos."); return; }
-      if (issues.length > 0 && !notes) { setBanner("rep-banner", "warn", "Wajib isi catatan lapangan karena ada temuan."); return; }
-      const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-      pendingDraft = { kind: "report", reportRole: sec ? "security" : "cleaning", now, photoDataUrl, category, spot, notes, issues, checklist: { ...checklistState }, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
-      openConfirmModalUI(sec ? "Ringkasan Inspeksi Titik Pos" : "Ringkasan Laporan Cleaning", sec ? "TITIK POS" : "CLEANING", pendingDraft);
+      const sec = isSecurityRole();
+      try {
+        if (sec && activeSecTab === "paket") {
+          const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
+          if (pendingPkgHandoverId && pendingPkgHandoverReceiver) {
+            pendingDraft = { kind: "pkg_out", pkgId: pendingPkgHandoverId, receiver: pendingPkgHandoverReceiver, now, photoDataUrl, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+            openConfirmModalUI("Ringkasan Serah Terima Paket", "SERAH", pendingDraft);
+            return;
+          }
+          const courier = document.getElementById("pkg-courier").value.trim(), recipient = document.getElementById("pkg-recipient").value.trim();
+          if (!courier || !recipient) { setBanner("rep-banner", "warn", "Wajib isi ekspedisi dan penerima paket."); return; }
+          pendingDraft = { kind: "pkg_in", now, photoDataUrl, type: document.getElementById("pkg-type").value, courier, recipient, notes: document.getElementById("pkg-notes").value.trim() || null, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+          openConfirmModalUI("Ringkasan Paket Masuk", "PAKET", pendingDraft);
+          return;
+        }
+        if (sec && activeSecTab === "apel") {
+          const sender = document.getElementById("handover-sender").value.trim(), receiver = document.getElementById("handover-receiver").value.trim(), notes = document.getElementById("handover-notes").value.trim();
+          if (!sender || !receiver || !notes) { setBanner("rep-banner", "warn", "Wajib isi petugas menyerahkan, petugas menerima, dan keterangan apel."); return; }
+          const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
+          pendingDraft = { kind: "handover", now, photoDataUrl, fromShift: document.getElementById("handover-from-shift").value, sender, toShift: document.getElementById("handover-to-shift").value, receiver, notes, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+          openConfirmModalUI("Ringkasan Serah Terima Shift", "APEL", pendingDraft);
+          return;
+        }
+        const category = document.getElementById("rep-category").value, spot = document.getElementById("rep-spot").value.trim(), notes = document.getElementById("rep-notes").value.trim(), issues = getChecklistIssues(category);
+        if (!spot) { setBanner("rep-banner", "warn", "Wajib isi titik/pos."); return; }
+        if (issues.length > 0 && !notes) { setBanner("rep-banner", "warn", "Wajib isi catatan lapangan karena ada temuan."); return; }
+        const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
+        pendingDraft = { kind: "report", reportRole: sec ? "security" : "cleaning", now, photoDataUrl, category, spot, notes, issues, checklist: { ...checklistState }, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+        openConfirmModalUI(sec ? "Ringkasan Inspeksi Titik Pos" : "Ringkasan Laporan Cleaning", sec ? "TITIK POS" : "CLEANING", pendingDraft);
+      } catch (e) { setBanner("rep-banner", "err", e.message); }
     });
 
     document.getElementById("btn-retake-att").addEventListener("click", () => { pendingDraft = null; document.getElementById("modal-confirm-att").classList.add("hidden"); });
@@ -1348,6 +1397,7 @@
             status: "DISERAHKAN", handoverReceiver: d.receiver, handoverByUid: currentUser.uid, handoverByName: d.nama,
             handoverAt: d.timeStr, handoverPhotoUrl: up.viewUrl || null
           });
+          pendingPkgHandoverId = null; pendingPkgHandoverReceiver = "";
           badge = "PAKET DISERAHKAN"; msg = `Serah terima paket kepada ${d.receiver} berhasil disimpan.`; openSec = true;
         } else if (d.kind === "handover") {
           const up = await uploadPhotoToDrive("Apel_Security", d.photoDataUrl, `APEL_${Date.now()}.jpg`);
@@ -1395,7 +1445,7 @@
       if (openSec) document.getElementById("hist-tab-rep").click();
     });
 
-    // AUTH, RIWAYAT ABSENSI & ADMIN
+    // AUTH, RIWAYAT ABSENSI (EXPANDABLE + STATUS APPROVAL + LIHAT FOTO) & ADMIN
     async function loadAssignmentLabel(profile) {
       let clientLabel = profile.cabang || "-", areaLabel = profile.area || "-";
       currentAreaData = null;
@@ -1460,6 +1510,14 @@
       }).join("");
       syncPeriodButtonLabel(currentKey);
     }
+
+    function approvalBadgeHtml(status) {
+      const st = String(status || "PENDING").toUpperCase();
+      if (st === "APPROVED") return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Disetujui</span>`;
+      if (st === "REJECTED") return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">Ditolak</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">Menunggu</span>`;
+    }
+
     function renderAttendanceHistory() {
       const box = document.getElementById("att-history"), selectedPeriod = document.getElementById("att-period-select").value || getCpmPeriodKey(new Date());
       const filtered = cachedAttendanceLogs.filter((x) => !x.superseded && getCpmPeriodKey(getLogDate(x)) === selectedPeriod);
@@ -1469,9 +1527,59 @@
       box.innerHTML = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a)).map((k) => {
         const g = groups.get(k), sorted = [...g.logs].sort((a, b) => getLogDate(a) - getLogDate(b));
         const inLog = sorted.find((l) => l.type === "IN"), outLog = [...sorted].reverse().find((l) => l.type === "OUT");
-        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="flex justify-between font-bold text-slate-900"><span>${formatShortDate(g.date)}</span><span>${inLog && outLog ? "LENGKAP" : "BELUM PULANG"}</span></div><div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> • Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div></div>`;
+        const isComplete = Boolean(inLog && outLog);
+        const isOpen = expandedDays.has(k);
+        const dayStatus = isComplete ? "LENGKAP" : (inLog ? "BELUM PULANG" : "LOG");
+        const stList = sorted.map((l) => l.approvalStatus || "PENDING");
+        const overallStatus = stList.includes("REJECTED") ? "REJECTED" : (stList.includes("PENDING") ? "PENDING" : "APPROVED");
+        const hasOt = sorted.some((l) => l.isOvertime || String(l.type || "").startsWith("OT_"));
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <button type="button" data-toggle-day="${k}" class="w-full text-left flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isComplete ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${dayStatus}</span>
+                  ${approvalBadgeHtml(overallStatus)}
+                  ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur</span>` : ""}
+                </div>
+                <div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> • Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div>
+              </div>
+              <span class="text-[11px] font-semibold text-[#E30613] shrink-0">${isOpen ? "Tutup ▲" : "Detail ▼"}</span>
+            </button>
+
+            ${isOpen ? `
+              <div class="border-t border-slate-200 pt-2 space-y-2">
+                ${sorted.map((l) => `
+                  <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-slate-900">${escapeHtml(l.type || "-")} • ${formatShortTime(getLogDate(l))}</span>
+                      ${approvalBadgeHtml(l.approvalStatus)}
+                    </div>
+                    <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}</div>
+                    <div class="text-[10px] text-slate-500">Lokasi: ${escapeHtml(l.locationLabel || "-")}</div>
+                    ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Lembur: ${escapeHtml(l.overtimeNote)}</div>` : ""}
+                    ${l.outOfRadiusReason ? `<div class="text-[10px] text-amber-800">Alasan luar radius: ${escapeHtml(l.outOfRadiusReason)}</div>` : ""}
+                    ${l.photoViewUrl ? `<button type="button" data-photo-url="${escapeHtml(l.photoViewUrl)}" data-photo-title="Absensi ${escapeHtml(l.type || "")} • ${formatShortDate(g.date)}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
       }).join("");
+
+      box.querySelectorAll("[data-toggle-day]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dk = btn.dataset.toggleDay;
+          if (expandedDays.has(dk)) expandedDays.delete(dk); else expandedDays.add(dk);
+          renderAttendanceHistory();
+        });
+      });
+      bindPhotoButtons(box);
     }
+
     async function loadAttendanceHistory() { await fetchAndEvaluateAttendanceState(); renderAttendanceHistory(); }
 
     async function hideAllSubPanels() {
@@ -1524,8 +1632,18 @@
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try { await signInWithEmailAndPassword(auth, nikToEmail(document.getElementById("login-nik").value), document.getElementById("login-pass").value); }
-      catch { const err = document.getElementById("login-error"); err.textContent = "NIK atau Password salah."; err.classList.remove("hidden"); }
+      const btn = document.getElementById("btn-login");
+      const spinner = document.getElementById("btn-login-spinner");
+      const label = document.getElementById("btn-login-text");
+      const err = document.getElementById("login-error");
+      err.classList.add("hidden");
+      btn.disabled = true; spinner.classList.remove("hidden"); label.textContent = "Memuat...";
+      try {
+        await signInWithEmailAndPassword(auth, nikToEmail(document.getElementById("login-nik").value), document.getElementById("login-pass").value);
+      } catch {
+        err.textContent = "NIK atau Password salah."; err.classList.remove("hidden");
+        btn.disabled = false; spinner.classList.add("hidden"); label.textContent = "Masuk Aplikasi";
+      }
     });
     document.getElementById("btn-google-login").addEventListener("click", async () => {
       try { const cred = await signInWithPopup(auth, googleProvider); const snap = await getDoc(doc(db, "users", cred.user.uid)); if (!snap.exists()) await signOut(auth); }
