@@ -51,7 +51,7 @@
   <!-- LOADING -->
   <div id="view-loading" class="text-center mx-auto my-auto">
     <div class="w-10 h-10 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-    <p class="text-sm text-slate-600">Memuat CPM CONTROL SYSTEM...</p>
+    <p id="loading-text" class="text-sm text-slate-600">Memuat CPM CONTROL SYSTEM...</p>
   </div>
 
   <!-- 1. LOGIN VIEW -->
@@ -96,7 +96,8 @@
         </p>
         <button type="button" id="btn-google-login"
           class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 font-semibold py-2.5 rounded-lg text-sm transition shadow">
-          <span>Masuk dengan Google</span>
+          <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-google-text">Masuk dengan Google</span>
         </button>
       </div>
     </div>
@@ -287,7 +288,7 @@
 
         <!-- MENU 7 SUB-MODUL SECURITY -->
         <div id="sec-modules-nav" class="hidden grid grid-cols-2 gap-1.5">
-          <button type="button" data-sec-tab="pos" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-bold bg-[#E30613] text-white text-left">1. Titik Pos (QR)</button>
+          <button type="button" data-sec-tab="pos" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-bold bg-blue-700 text-white text-left">1. Titik Pos (QR)</button>
           <button type="button" data-sec-tab="paket" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">2. Paket Ekspedisi</button>
           <button type="button" data-sec-tab="tamu" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">3. Daftar Tamu</button>
           <button type="button" data-sec-tab="inventaris" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">4. Inventaris Pos</button>
@@ -347,7 +348,7 @@
         <div id="sec-panel-paket" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Input Paket Ekspedisi (Surat / Barang)</h4>
           <p class="text-[11px] text-slate-500">Paket yang belum diserahkan dapat dipantau &amp; diserahkan langsung di tab <b>Riwayat Laporan</b>.</p>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="pkg-type" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
               <option value="Surat / Dokumen">Surat / Dokumen</option>
               <option value="Barang">Barang</option>
@@ -369,7 +370,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="guest-purpose" type="text" placeholder="Keperluan (contoh: Meeting)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
-            <input id="guest-meet" type="text" placeholder="Bertemu / Divisi (contoh: Pak Aris HRD)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input id="guest-meet" type="text" placeholder="Bertemu / PIC / Divisi (contoh: Pak Aris HRD)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
           <input id="guest-vehicle" type="text" placeholder="Kendaraan &amp; No. Pol Tamu (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           <button type="button" id="btn-save-guest" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
@@ -391,11 +392,11 @@
         <div id="sec-panel-kendaraan" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Kontrol Kendaraan Inventaris &amp; Staf Klien</h4>
           <p class="text-[11px] text-slate-500">Kendaraan yang belum kembali &amp; tombol <b>Catat Masuk</b> ada di tab <b>Riwayat Laporan</b>.</p>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="veh-type" type="text" placeholder="Jenis Mobil (contoh: Avanza)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
             <input id="veh-plate" type="text" placeholder="No. Polisi" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input id="veh-user" type="text" placeholder="Pengguna / Driver" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
             <select id="veh-owner" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
               <option value="Inventaris Kantor">Inventaris Kantor</option>
@@ -410,7 +411,7 @@
         <!-- SUB-MODUL 6: SERAH TERIMA SHIFT -->
         <div id="sec-panel-apel" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
           <h4 class="text-xs font-bold text-slate-900">Serah Terima Shift (Foto Apel)</h4>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Dari Shift</label>
               <select id="handover-from-shift" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
@@ -424,7 +425,7 @@
               <input id="handover-sender" type="text" placeholder="Nama Petugas Shift Asal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ke Shift</label>
               <select id="handover-to-shift" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
@@ -474,7 +475,7 @@
           </div>
         </div>
 
-        <!-- KAMERA LIVE BERSAMA (CLEANING, TITIK POS, PAKET EKSPEDISI, SERAH TERIMA SHIFT) -->
+        <!-- KAMERA LIVE BERSAMA -->
         <div id="shared-camera-section" class="space-y-2.5">
           <div class="flex items-center justify-between">
             <span id="rep-camera-label" class="text-[11px] font-semibold text-slate-700">Kamera Bukti Laporan</span>
@@ -632,12 +633,19 @@
   <!-- MODAL PREVIEW FOTO -->
   <div id="modal-photo-view" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-xl">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-        <span id="photo-view-title" class="text-xs font-bold">Bukti Foto</span>
-        <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-stone-900 text-[11px] font-bold">Tutup</button>
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <span id="photo-view-title" class="text-xs font-bold truncate">Bukti Foto</span>
+        <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-stone-900 text-[11px] font-bold shrink-0">Tutup</button>
       </div>
-      <div class="p-3 bg-slate-100">
+      <div class="p-3 bg-slate-100 space-y-2.5">
         <img id="photo-view-img" alt="Bukti Foto" class="w-full aspect-[3/4] object-cover rounded-xl bg-slate-900" />
+        <div id="photo-view-hint" class="hidden text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
+          Pratinjau langsung diblokir browser/akun. Gunakan tombol di bawah untuk membuka foto di Google Drive.
+        </div>
+        <a id="photo-view-drive-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden block w-full text-center py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">
+          Buka di Google Drive
+        </a>
       </div>
     </div>
   </div>
@@ -720,7 +728,7 @@
 
     let currentUser = null, currentProfile = null, currentAreaData = null;
     let currentAssignmentLabels = { clientLabel: "-", areaLabel: "-" };
-    let masterLoaded = false;
+    let masterLoaded = false, isLoggingOut = false;
 
     let selectedAttType = "IN", selectedOvertimeType = "OT_IN", isOvertimeMode = false;
     let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null };
@@ -738,7 +746,8 @@
 
     let cameraStream = null, clockInterval = null, pendingDraft = null, logoImgCache = null;
 
-    const showView = (id) => {
+    const showView = (id, loadingMsg = "Memuat CPM CONTROL SYSTEM...") => {
+      document.getElementById("loading-text").textContent = loadingMsg;
       ["view-loading", "view-login", "view-change-pass", "view-dashboard"].forEach((v) => {
         document.getElementById(v).classList.toggle("hidden", v !== id);
       });
@@ -751,6 +760,64 @@
 
     const escapeHtml = (str) => String(str || "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const formatAttTypeLabel = (type) => {
+      const map = { IN: "Masuk", OUT: "Pulang", OT_IN: "Lembur Masuk", OT_OUT: "Lembur Pulang" };
+      return map[String(type || "").toUpperCase()] || (type || "-");
+    };
+
+    function setLoginTab(tab) {
+      const isStaff = tab === "staff";
+      document.getElementById("tab-staff").className = isStaff
+        ? "py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition"
+        : "py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition";
+      document.getElementById("tab-admin").className = !isStaff
+        ? "py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition"
+        : "py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition";
+      document.getElementById("form-login").classList.toggle("hidden", !isStaff);
+      document.getElementById("panel-google-login").classList.toggle("hidden", isStaff);
+    }
+
+    function resetLoginUiState() {
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("login-error").textContent = "";
+      const btn = document.getElementById("btn-login");
+      btn.disabled = false;
+      document.getElementById("btn-login-spinner").classList.add("hidden");
+      document.getElementById("btn-login-text").textContent = "Masuk Aplikasi";
+      const gBtn = document.getElementById("btn-google-login");
+      gBtn.disabled = false;
+      document.getElementById("btn-google-spinner").classList.add("hidden");
+      document.getElementById("btn-google-text").textContent = "Masuk dengan Google";
+    }
+
+    function extractDriveFileId(docData = {}) {
+      if (docData.photoFileId) return String(docData.photoFileId).trim();
+      const candidates = [docData.photoThumbUrl, docData.handoverPhotoUrl, docData.photoViewUrl].filter(Boolean);
+      for (const u of candidates) {
+        const s = String(u);
+        const m1 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m1) return m1[1];
+        const m2 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m2) return m2[1];
+      }
+      return "";
+    }
+
+    function getPhotoCandidates(docData = {}) {
+      const id = extractDriveFileId(docData);
+      const list = [];
+      if (docData.handoverPhotoUrl) list.push(String(docData.handoverPhotoUrl));
+      if (docData.photoThumbUrl) list.push(String(docData.photoThumbUrl));
+      if (id) {
+        list.push(`https://drive.google.com/thumbnail?id=${id}&sz=w1000`);
+        list.push(`https://lh3.googleusercontent.com/d/${id}=w1000`);
+      }
+      if (docData.photoViewUrl) list.push(String(docData.photoViewUrl));
+      const unique = [...new Set(list.filter(Boolean))];
+      const driveUrl = id ? `https://drive.google.com/file/d/${id}/view` : (docData.photoViewUrl || docData.photoThumbUrl || "");
+      return { urls: unique, driveUrl };
+    }
 
     const setBanner = (elId, type, text) => {
       const el = document.getElementById(elId);
@@ -773,10 +840,24 @@
       document.getElementById("modal-success-att").classList.remove("hidden");
     }
 
-    function openPhotoModal(title, url) {
-      if (!url) return;
+    function openPhotoModal(title, urls = [], driveUrl = "") {
+      const img = document.getElementById("photo-view-img");
+      const hint = document.getElementById("photo-view-hint");
+      const link = document.getElementById("photo-view-drive-link");
+      const queue = Array.isArray(urls) ? [...urls] : [urls].filter(Boolean);
+
       document.getElementById("photo-view-title").textContent = title || "Bukti Foto";
-      document.getElementById("photo-view-img").src = url;
+      hint.classList.add("hidden");
+      if (driveUrl) { link.href = driveUrl; link.classList.remove("hidden"); } else { link.classList.add("hidden"); }
+
+      const tryNext = () => {
+        const nextUrl = queue.shift();
+        if (!nextUrl) { hint.classList.remove("hidden"); return; }
+        img.onerror = tryNext;
+        img.src = nextUrl;
+      };
+      img.onload = () => { hint.classList.add("hidden"); };
+      tryNext();
       document.getElementById("modal-photo-view").classList.remove("hidden");
     }
 
@@ -904,7 +985,7 @@
         const spanClass = b.dataset.secTab === "jadwal" ? "col-span-2 " : "";
         b.className = `${spanClass}px-2.5 py-2 rounded-lg text-[11px] text-left transition ${
           isActive
-            ? "font-bold bg-[#E30613] text-white shadow-sm"
+            ? "font-bold bg-blue-700 text-white shadow-sm ring-2 ring-blue-300"
             : "font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
         }`;
       });
@@ -914,7 +995,6 @@
         document.getElementById(`sec-panel-${k}`).classList.toggle("hidden", tab !== k);
       });
 
-      // Kamera live bersama aktif untuk: pos, paket, apel (dan cleaning)
       const usesCamera = ["pos", "paket", "apel"].includes(tab);
       document.getElementById("shared-camera-section").classList.toggle("hidden", !usesCamera);
 
@@ -1058,7 +1138,7 @@
       const btn = e.currentTarget; btn.disabled = true;
       try {
         const name = document.getElementById("guest-name").value.trim(), purpose = document.getElementById("guest-purpose").value.trim(), meet = document.getElementById("guest-meet").value.trim();
-        if (!name || !purpose || !meet) { setBanner("rep-banner", "warn", "Wajib isi nama tamu, keperluan, dan Bertemu / Divisi."); return; }
+        if (!name || !purpose || !meet) { setBanner("rep-banner", "warn", "Wajib isi nama tamu, keperluan, dan Bertemu / PIC / Divisi."); return; }
         const now = new Date();
         await addDoc(collection(db, "security_guests"), {
           createdByUid: currentUser.uid, areaName: currentAssignmentLabels.areaLabel,
@@ -1145,7 +1225,7 @@
         <div class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
           <div><div class="font-bold text-slate-900">${escapeHtml(u.nama || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(u.cabang || "")} • ${escapeHtml(u.role || "")}</div></div>
           <div class="flex gap-1">
-            ${["Shift 1", "Shift 2", "Shift 3"].map((sh) => `<button type="button" data-assign-uid="${escapeHtml(u.uid)}" data-assign-name="${escapeHtml(u.nama || "")}" data-assign-shift="${sh}" class="px-2 py-1 rounded bg-slate-100 hover:bg-[#E30613] hover:text-white text-[10px] font-bold">${sh.replace("Shift ", "S")}</button>`).join("")}
+            ${["Shift 1", "Shift 2", "Shift 3"].map((sh) => `<button type="button" data-assign-uid="${escapeHtml(u.uid)}" data-assign-name="${escapeHtml(u.nama || "")}" data-assign-shift="${sh}" class="px-2 py-1 rounded bg-slate-100 hover:bg-blue-700 hover:text-white text-[10px] font-bold">${sh.replace("Shift ", "S")}</button>`).join("")}
           </div>
         </div>
       `).join("") : `<p class="text-[11px] text-slate-400">Tidak ada pegawai cocok.</p>`;
@@ -1175,85 +1255,104 @@
       loadRosterView();
     });
 
-    // RIWAYAT TERPADU SECURITY
+    // RIWAYAT TERPADU SECURITY (ALL-SETTLED AGAR TIDAK KOSONG JIKA 1 KOLEKSI TERBATASI)
     async function loadReportHistory() {
       const box = document.getElementById("rep-history");
       if (!isSecurityRole()) {
-        const snap = await getDocs(query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(20)));
-        const items = []; snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => getLogDate(b) - getLogDate(a));
-        box.innerHTML = items.length ? items.map((x) => `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-            <div class="flex justify-between font-bold text-slate-900"><span>${escapeHtml(x.category || "Laporan")} • ${escapeHtml(x.spot || "-")}</span><span>${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}</span></div>
-            <div class="text-[11px] text-slate-500">${escapeHtml(x.clientTimestamp || "-")}</div>
-            ${x.photoViewUrl ? `<button type="button" data-photo-url="${escapeHtml(x.photoViewUrl)}" data-photo-title="Inspeksi Cleaning • ${escapeHtml(x.spot || "")}" class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
-          </div>
-        `).join("") : `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning.</p>`;
-        bindPhotoButtons(box);
+        try {
+          const snap = await getDocs(query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(20)));
+          const items = []; snap.forEach((d) => items.push(d.data()));
+          items.sort((a, b) => getLogDate(b) - getLogDate(a));
+          box.innerHTML = items.length ? items.map((x) => {
+            const p = getPhotoCandidates(x);
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between font-bold text-slate-900"><span>${escapeHtml(x.category || "Laporan")} • ${escapeHtml(x.spot || "-")}</span><span>${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(x.clientTimestamp || "-")}</div>
+                ${p.urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Inspeksi Cleaning • ${x.spot || ""}`, urls: p.urls, driveUrl: p.driveUrl }))}" class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
+              </div>
+            `;
+          }).join("") : `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning.</p>`;
+          bindPhotoButtons(box);
+        } catch (err) {
+          box.innerHTML = `<p class="text-[11px] text-rose-700">Gagal memuat riwayat cleaning: ${escapeHtml(err.message || "Akses ditolak")}</p>`;
+        }
         return;
       }
 
-      const [posSnap, pkgSnap, guestSnap, invSnap, vehSnap, hoSnap] = await Promise.all([
-        getDocs(query(collection(db, "security_reports"), limit(20))),
-        getDocs(query(collection(db, "security_packages"), limit(20))),
-        getDocs(query(collection(db, "security_guests"), limit(20))),
-        getDocs(query(collection(db, "security_inventory_checks"), limit(10))),
-        getDocs(query(collection(db, "security_vehicles"), limit(20))),
-        getDocs(query(collection(db, "security_shift_handovers"), limit(10)))
-      ]);
+      const defs = [
+        { key: "pos", col: "security_reports", max: 20 },
+        { key: "pkg", col: "security_packages", max: 20 },
+        { key: "guest", col: "security_guests", max: 20 },
+        { key: "inv", col: "security_inventory_checks", max: 10 },
+        { key: "veh", col: "security_vehicles", max: 20 },
+        { key: "ho", col: "security_shift_handovers", max: 10 }
+      ];
+      const settled = await Promise.allSettled(defs.map((d) => getDocs(query(collection(db, d.col), limit(d.max)))));
+      const dataMap = { pos: [], pkg: [], guest: [], inv: [], veh: [], ho: [] };
+      const failedCols = [];
 
-      const pkgs = []; pkgSnap.forEach((d) => pkgs.push({ id: d.id, ...d.data() }));
-      const guests = []; guestSnap.forEach((d) => guests.push({ id: d.id, ...d.data() }));
-      const vehs = []; vehSnap.forEach((d) => vehs.push({ id: d.id, ...d.data() }));
+      settled.forEach((res, idx) => {
+        const key = defs[idx].key;
+        if (res.status === "fulfilled") {
+          res.value.forEach((d) => dataMap[key].push({ id: d.id, ...d.data() }));
+        } else {
+          failedCols.push(defs[idx].col);
+        }
+      });
 
-      const openPkgs = pkgs.filter((x) => x.status !== "DISERAHKAN");
-      const openGuests = guests.filter((x) => x.status === "MASUK");
-      const openVehs = vehs.filter((x) => x.status === "KELUAR");
+      const openPkgs = dataMap.pkg.filter((x) => x.status !== "DISERAHKAN");
+      const openGuests = dataMap.guest.filter((x) => x.status === "MASUK");
+      const openVehs = dataMap.veh.filter((x) => x.status === "KELUAR");
+
+      const warnHtml = failedCols.length
+        ? `<div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-[10px] text-rose-800">Sebagian koleksi belum dapat dibaca (cek Firestore Rules): ${escapeHtml(failedCols.join(", "))}</div>`
+        : "";
 
       const pendingHtml = `
         <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
           <div class="text-[11px] font-bold text-amber-950">Status Menggantung Lintas-Shift</div>
           <div class="text-[11px] text-amber-900">Paket belum diserahkan: <b>${openPkgs.length}</b> • Tamu aktif: <b>${openGuests.length}</b> • Mobil keluar: <b>${openVehs.length}</b></div>
           ${openPkgs.map((p) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div><div class="font-bold text-slate-900">Paket: ${escapeHtml(p.courier)} → ${escapeHtml(p.recipient)}</div><div class="text-[10px] text-slate-500">${escapeHtml(p.receivedAt || "")}</div></div>
+            <div><div class="font-bold text-slate-900">Paket: ${escapeHtml(p.courier || "-")} → ${escapeHtml(p.recipient || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(p.receivedAt || "")}</div></div>
             <button type="button" data-open-pkg="${p.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Serahkan</button>
           </div>`).join("")}
           ${openGuests.map((g) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div><div class="font-bold text-slate-900">Tamu: ${escapeHtml(g.name)} (${escapeHtml(g.meetWith || g.purpose)})</div><div class="text-[10px] text-slate-500">Masuk: ${escapeHtml(g.checkInAt || "")}</div></div>
+            <div><div class="font-bold text-slate-900">Tamu: ${escapeHtml(g.name || "-")} (${escapeHtml(g.meetWith || g.purpose || "-")})</div><div class="text-[10px] text-slate-500">Masuk: ${escapeHtml(g.checkInAt || "")}</div></div>
             <button type="button" data-close-guest="${g.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Catat Keluar</button>
           </div>`).join("")}
           ${openVehs.map((v) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div><div class="font-bold text-slate-900">Mobil: ${escapeHtml(v.type)} • ${escapeHtml(v.plate)}</div><div class="text-[10px] text-slate-500">${escapeHtml(v.user)} (${escapeHtml(v.ownerType)})</div></div>
+            <div><div class="font-bold text-slate-900">Mobil: ${escapeHtml(v.type || "-")} • ${escapeHtml(v.plate || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(v.user || "-")} (${escapeHtml(v.ownerType || "-")})</div></div>
             <button type="button" data-close-veh="${v.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Catat Masuk</button>
           </div>`).join("")}
         </div>
       `;
 
       const feed = [];
-      posSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Titik Pos • ${x.spot || "-"}`, meta: `${x.clientTimestamp || ""} • ${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}`, photoUrl: x.photoViewUrl }); });
-      pkgs.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Paket ${x.status} • ${x.courier}`, meta: `Penerima: ${x.recipient}${x.handoverReceiver ? ` (Diserahkan ke ${x.handoverReceiver} oleh ${x.handoverByName || "-"})` : ""}`, photoUrl: x.handoverPhotoUrl || x.photoViewUrl }); });
-      guests.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Tamu ${x.status} • ${x.name}`, meta: `Bertemu: ${x.meetWith || "-"} • ${x.checkInAt || ""}` }); });
-      invSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Inventaris Pos • ${x.nama || ""}`, meta: `${x.clientTimestamp || ""} • ${x.issueCount || 0} temuan` }); });
-      vehs.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Mobil ${x.status} • ${x.plate}`, meta: `${x.type} • ${x.user}` }); });
-      hoSnap.forEach((d) => { const x = d.data(); feed.push({ t: x.createdAtMs || 0, title: `Apel ${x.fromShift || ""} → ${x.toShift || ""}`, meta: `${x.senderName || ""} → ${x.receiverName || ""}`, photoUrl: x.photoViewUrl }); });
+      dataMap.pos.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Titik Pos • ${x.spot || "-"}`, meta: `${x.clientTimestamp || ""} • ${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}`, photo: p }); });
+      dataMap.pkg.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Paket ${x.status || "DITERIMA"} • ${x.courier || "-"}`, meta: `Penerima: ${x.recipient || "-"}${x.handoverReceiver ? ` (Diserahkan ke ${x.handoverReceiver} oleh ${x.handoverByName || "-"})` : ""}`, photo: p }); });
+      dataMap.guest.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Tamu ${x.status || "MASUK"} • ${x.name || "-"}`, meta: `Bertemu: ${x.meetWith || "-"} • ${x.checkInAt || ""}` }); });
+      dataMap.inv.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Inventaris Pos • ${x.nama || "-"}`, meta: `${x.clientTimestamp || ""} • ${x.issueCount || 0} temuan` }); });
+      dataMap.veh.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Mobil ${x.status || "KELUAR"} • ${x.plate || "-"}`, meta: `${x.type || "-"} • ${x.user || "-"}` }); });
+      dataMap.ho.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Apel ${x.fromShift || ""} → ${x.toShift || ""}`, meta: `${x.senderName || ""} → ${x.receiverName || ""}`, photo: p }); });
       feed.sort((a, b) => b.t - a.t);
 
-      box.innerHTML = pendingHtml + feed.slice(0, 25).map((f) => `
+      box.innerHTML = warnHtml + pendingHtml + (feed.length ? feed.slice(0, 25).map((f) => `
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
           <div class="font-bold text-slate-900">${escapeHtml(f.title)}</div>
           <div class="text-[10px] text-slate-500">${escapeHtml(f.meta)}</div>
-          ${f.photoUrl ? `<button type="button" data-photo-url="${escapeHtml(f.photoUrl)}" data-photo-title="${escapeHtml(f.title)}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
+          ${f.photo?.urls?.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: f.title, urls: f.photo.urls, driveUrl: f.photo.driveUrl }))}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
         </div>
-      `).join("");
+      `).join("") : `<p class="text-[11px] text-slate-400">Belum ada riwayat laporan security.</p>`);
 
       bindPhotoButtons(box);
 
       box.querySelectorAll("[data-open-pkg]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const pkg = pkgs.find((p) => p.id === btn.dataset.openPkg);
+          const pkg = dataMap.pkg.find((p) => p.id === btn.dataset.openPkg);
           if (!pkg) return;
           pendingPkgHandoverId = pkg.id;
-          document.getElementById("pkg-handover-info").textContent = `${pkg.type} • ${pkg.courier} (Tujuan: ${pkg.recipient})`;
+          document.getElementById("pkg-handover-info").textContent = `${pkg.type || "Paket"} • ${pkg.courier || "-"} (Tujuan: ${pkg.recipient || "-"})`;
           document.getElementById("pkg-receiver-name").value = "";
           document.getElementById("modal-handover-pkg").classList.remove("hidden");
         });
@@ -1277,8 +1376,13 @@
     }
 
     function bindPhotoButtons(container) {
-      container.querySelectorAll("[data-photo-url]").forEach((btn) => {
-        btn.addEventListener("click", () => openPhotoModal(btn.dataset.photoTitle, btn.dataset.photoUrl));
+      container.querySelectorAll("[data-photo-payload]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          try {
+            const p = JSON.parse(btn.dataset.photoPayload);
+            openPhotoModal(p.title, p.urls, p.driveUrl);
+          } catch {}
+        });
       });
     }
 
@@ -1322,7 +1426,7 @@
       if (replaceOpenIn && !confirm("Absen masuk lama akan digantikan (maksimal 1 kali ulang). Lanjutkan?")) return;
       const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("attendance", "user", now);
       pendingDraft = { kind: "attendance", now, photoDataUrl, reason, checkpoint: document.getElementById("att-checkpoint").value.trim(), type: typeToSend, isOvertime: isOvertimeMode, overtimeNote: isOvertimeMode ? overtimeNote : null, replaceOpenIn, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
-      openConfirmModalUI("Ringkasan Absensi", typeToSend, pendingDraft);
+      openConfirmModalUI("Ringkasan Absensi", formatAttTypeLabel(typeToSend).toUpperCase(), pendingDraft);
     });
 
     document.getElementById("btn-submit-report").addEventListener("click", async () => {
@@ -1374,7 +1478,7 @@
           await addDoc(collection(db, isSec ? "security_reports" : "cleaning_reports"), {
             uid: currentUser.uid, nik: d.nik, nama: d.nama, role: d.reportRole, areaName: currentAssignmentLabels.areaLabel,
             locationLabel: gpsState.locationLabel, category: d.category, spot: d.spot, checklist: d.checklist,
-            issueCount: d.issues.length, notes: d.notes || null, photoViewUrl: up.viewUrl || null,
+            issueCount: d.issues.length, notes: d.notes || null, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
             clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
           });
           document.getElementById("rep-spot").value = ""; document.getElementById("rep-notes").value = "";
@@ -1386,7 +1490,7 @@
           await addDoc(collection(db, "security_packages"), {
             createdByUid: currentUser.uid, areaId: currentProfile.areaId || "", areaName: currentAssignmentLabels.areaLabel,
             type: d.type, courier: d.courier, recipient: d.recipient, notes: d.notes,
-            status: "DITERIMA", receivedAt: d.timeStr, photoViewUrl: up.viewUrl || null,
+            status: "DITERIMA", receivedAt: d.timeStr, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
             createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
           });
           document.getElementById("pkg-courier").value = ""; document.getElementById("pkg-recipient").value = ""; document.getElementById("pkg-notes").value = "";
@@ -1395,7 +1499,7 @@
           const up = await uploadPhotoToDrive("Paket_Security", d.photoDataUrl, `PKT_OUT_${Date.now()}.jpg`);
           await updateDoc(doc(db, "security_packages", d.pkgId), {
             status: "DISERAHKAN", handoverReceiver: d.receiver, handoverByUid: currentUser.uid, handoverByName: d.nama,
-            handoverAt: d.timeStr, handoverPhotoUrl: up.viewUrl || null
+            handoverAt: d.timeStr, handoverPhotoFileId: up.fileId || null, handoverPhotoUrl: up.thumbUrl || up.viewUrl || null
           });
           pendingPkgHandoverId = null; pendingPkgHandoverReceiver = "";
           badge = "PAKET DISERAHKAN"; msg = `Serah terima paket kepada ${d.receiver} berhasil disimpan.`; openSec = true;
@@ -1404,8 +1508,8 @@
           await addDoc(collection(db, "security_shift_handovers"), {
             createdByUid: currentUser.uid, areaName: currentAssignmentLabels.areaLabel,
             fromShift: d.fromShift, senderName: d.sender, toShift: d.toShift, receiverName: d.receiver,
-            notes: d.notes, photoViewUrl: up.viewUrl || null, clientTimestamp: d.timeStr,
-            createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
+            notes: d.notes, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
+            clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
           });
           ["handover-sender", "handover-receiver", "handover-notes"].forEach((id) => { document.getElementById(id).value = ""; });
           badge = "APEL SHIFT TERSIMPAN"; msg = `Serah terima ${d.fromShift} ke ${d.toShift} berhasil disimpan.`; openSec = true;
@@ -1416,7 +1520,7 @@
             areaName: currentAssignmentLabels.areaLabel, locationLabel: gpsState.locationLabel,
             type: d.type, isOvertime: Boolean(d.isOvertime), overtimeNote: d.overtimeNote || null, superseded: false,
             zone: gpsState.zone, approvalStatus: d.isOvertime ? "PENDING" : gpsState.approvalStatus,
-            outOfRadiusReason: d.reason || null, photoViewUrl: up.viewUrl || null,
+            outOfRadiusReason: d.reason || null, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
             clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
           });
           if (d.replaceOpenIn && attendanceShiftState.openInDoc?.id) {
@@ -1445,7 +1549,7 @@
       if (openSec) document.getElementById("hist-tab-rep").click();
     });
 
-    // AUTH, RIWAYAT ABSENSI (EXPANDABLE + STATUS APPROVAL + LIHAT FOTO) & ADMIN
+    // AUTH, RIWAYAT ABSENSI & ADMIN
     async function loadAssignmentLabel(profile) {
       let clientLabel = profile.cabang || "-", areaLabel = profile.area || "-";
       currentAreaData = null;
@@ -1551,19 +1655,23 @@
 
             ${isOpen ? `
               <div class="border-t border-slate-200 pt-2 space-y-2">
-                ${sorted.map((l) => `
-                  <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-slate-900">${escapeHtml(l.type || "-")} • ${formatShortTime(getLogDate(l))}</span>
-                      ${approvalBadgeHtml(l.approvalStatus)}
+                ${sorted.map((l) => {
+                  const p = getPhotoCandidates(l);
+                  const typeLabel = formatAttTypeLabel(l.type);
+                  return `
+                    <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-900">${escapeHtml(typeLabel)} • ${formatShortTime(getLogDate(l))}</span>
+                        ${approvalBadgeHtml(l.approvalStatus)}
+                      </div>
+                      <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}</div>
+                      <div class="text-[10px] text-slate-500">Lokasi: ${escapeHtml(l.locationLabel || "-")}</div>
+                      ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Lembur: ${escapeHtml(l.overtimeNote)}</div>` : ""}
+                      ${l.outOfRadiusReason ? `<div class="text-[10px] text-amber-800">Alasan luar radius: ${escapeHtml(l.outOfRadiusReason)}</div>` : ""}
+                      ${p.urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Absensi ${typeLabel} • ${formatShortDate(g.date)}`, urls: p.urls, driveUrl: p.driveUrl }))}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
                     </div>
-                    <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}</div>
-                    <div class="text-[10px] text-slate-500">Lokasi: ${escapeHtml(l.locationLabel || "-")}</div>
-                    ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Lembur: ${escapeHtml(l.overtimeNote)}</div>` : ""}
-                    ${l.outOfRadiusReason ? `<div class="text-[10px] text-amber-800">Alasan luar radius: ${escapeHtml(l.outOfRadiusReason)}</div>` : ""}
-                    ${l.photoViewUrl ? `<button type="button" data-photo-url="${escapeHtml(l.photoViewUrl)}" data-photo-title="Absensi ${escapeHtml(l.type || "")} • ${formatShortDate(g.date)}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
             ` : ""}
           </div>
@@ -1603,12 +1711,21 @@
     document.getElementById("btn-refresh-gps").addEventListener("click", refreshGps);
     document.getElementById("btn-toggle-rep-camera").addEventListener("click", async () => { repFacingMode = repFacingMode === "environment" ? "user" : "environment"; await startCamera("report", repFacingMode); });
 
-    document.getElementById("tab-staff").addEventListener("click", () => { document.getElementById("form-login").classList.remove("hidden"); document.getElementById("panel-google-login").classList.add("hidden"); });
-    document.getElementById("tab-admin").addEventListener("click", () => { document.getElementById("form-login").classList.add("hidden"); document.getElementById("panel-google-login").classList.remove("hidden"); });
+    document.getElementById("tab-staff").addEventListener("click", () => setLoginTab("staff"));
+    document.getElementById("tab-admin").addEventListener("click", () => setLoginTab("admin"));
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
-      if (!user) { await hideAllSubPanels(); currentProfile = null; showView("view-login"); return; }
+      if (!user) {
+        await hideAllSubPanels();
+        currentProfile = null;
+        resetLoginUiState();
+        setLoginTab("staff");
+        isLoggingOut = false;
+        showView("view-login");
+        return;
+      }
+      if (!isLoggingOut) showView("view-loading", "Memuat profil & penugasan...");
       const snap = await getDoc(doc(db, "users", user.uid));
       if (!snap.exists()) { await signOut(auth); return; }
       currentProfile = snap.data();
@@ -1627,6 +1744,7 @@
         document.getElementById("emp-area").innerHTML = `<option value="">-- Pilih Area --</option>` + aSnap.docs.map((d) => `<option value="${d.id}">${escapeHtml(d.data().name || d.id)}</option>`).join("");
         masterLoaded = true;
       }
+      resetLoginUiState();
       showView("view-dashboard");
     });
 
@@ -1642,13 +1760,31 @@
         await signInWithEmailAndPassword(auth, nikToEmail(document.getElementById("login-nik").value), document.getElementById("login-pass").value);
       } catch {
         err.textContent = "NIK atau Password salah."; err.classList.remove("hidden");
-        btn.disabled = false; spinner.classList.add("hidden"); label.textContent = "Masuk Aplikasi";
+        resetLoginUiState();
       }
     });
+
     document.getElementById("btn-google-login").addEventListener("click", async () => {
-      try { const cred = await signInWithPopup(auth, googleProvider); const snap = await getDoc(doc(db, "users", cred.user.uid)); if (!snap.exists()) await signOut(auth); }
-      catch { const err = document.getElementById("login-error"); err.textContent = "Login Google gagal."; err.classList.remove("hidden"); }
+      const gBtn = document.getElementById("btn-google-login");
+      const spinner = document.getElementById("btn-google-spinner");
+      const label = document.getElementById("btn-google-text");
+      const err = document.getElementById("login-error");
+      err.classList.add("hidden");
+      gBtn.disabled = true; spinner.classList.remove("hidden"); label.textContent = "Memuat akun Google...";
+      try {
+        const cred = await signInWithPopup(auth, googleProvider);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        if (!snap.exists()) {
+          await signOut(auth);
+          err.textContent = "Akun Google belum terdaftar di sistem."; err.classList.remove("hidden");
+          resetLoginUiState();
+        }
+      } catch {
+        err.textContent = "Login Google gagal."; err.classList.remove("hidden");
+        resetLoginUiState();
+      }
     });
+
     document.getElementById("form-change-pass").addEventListener("submit", async (e) => {
       e.preventDefault();
       const p1 = document.getElementById("cp-new").value.trim(), p2 = document.getElementById("cp-confirm").value.trim();
@@ -1657,7 +1793,16 @@
       await updateDoc(doc(db, "users", auth.currentUser.uid), { mustChangePin: false, updatedAt: serverTimestamp() });
       window.location.reload();
     });
-    document.getElementById("btn-logout").addEventListener("click", async () => { await hideAllSubPanels(); await signOut(auth); });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      isLoggingOut = true;
+      await hideAllSubPanels();
+      resetLoginUiState();
+      setLoginTab("staff");
+      showView("view-login");
+      await signOut(auth);
+    });
+
     document.getElementById("form-add-emp").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nik = document.getElementById("emp-nik").value.trim(), nama = document.getElementById("emp-nama").value.trim(), role = document.getElementById("emp-role").value;
