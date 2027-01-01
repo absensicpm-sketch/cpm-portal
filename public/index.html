@@ -4,221 +4,415 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CPM CONTROL SYSTEM</title>
+  <link rel="icon" type="image/png" href="./Logo%20CPM%20Transparan.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <style>
-    body { font-family: 'Poppins', system-ui, -apple-system, sans-serif; }
-    .wm-grad-white { background: linear-gradient(to top, rgba(255,255,255,0.97) 0%, rgba(255,255,255,0.88) 55%, rgba(255,255,255,0) 100%); }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      font-family: 'Poppins', sans-serif;
+      background-color: #f4f6f9;
+    }
+    .cpm-card-red {
+      background-color: #E30613;
+      color: #FFFFFF;
+      box-shadow: 0 10px 25px rgba(227, 6, 19, 0.22);
+    }
+    .cpm-btn-yellow {
+      background-color: #8f040d;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      transition: all 0.2s ease;
+    }
+    .cpm-btn-yellow:hover {
+      background-color: #6e030a;
+    }
+    .cpm-main-header {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffffff 58%, #fef2f2 100%);
+      border-bottom: 1px solid #fecdd3;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .cpm-menu-shadow {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .wm-grad-white {
+      background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.84) 55%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+    #rep-qr-reader {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
-  <div id="view-loading" class="min-h-screen flex items-center justify-center p-6">
-    <div class="bg-white rounded-2xl shadow px-6 py-5 text-center space-y-2">
-      <div class="w-8 h-8 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto"></div>
-      <p id="loading-text" class="text-xs font-semibold text-slate-700">Memuat CPM CONTROL SYSTEM...</p>
-    </div>
+<body class="min-h-dvh flex flex-col items-center justify-center px-4 py-6 text-slate-800">
+
+  <!-- LOADING -->
+  <div id="view-loading" class="text-center mx-auto my-auto">
+    <div class="w-10 h-10 border-4 border-[#E30613] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+    <p id="loading-text" class="text-sm text-slate-600">Memuat CPM CONTROL SYSTEM...</p>
   </div>
 
-  <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-[#E30613] p-5 text-white space-y-3">
-        <h1 class="text-lg font-bold">CPM CONTROL SYSTEM</h1>
-        <div class="grid grid-cols-2 gap-1.5 bg-black/20 p-1 rounded-lg">
-          <button type="button" id="tab-staff" class="py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition">Pegawai (NIK)</button>
-          <button type="button" id="tab-admin" class="py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition">Admin / Google</button>
-        </div>
-      </div>
-      <div class="p-5 space-y-3">
-        <div id="login-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs"></div>
-        <form id="form-login" class="space-y-3">
-          <input id="login-nik" type="text" required placeholder="NIK" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-          <input id="login-pass" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-          <button type="submit" id="btn-login" class="w-full bg-[#E30613] hover:bg-[#b80510] text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
-            <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            <span id="btn-login-text">Masuk Aplikasi</span>
-          </button>
-        </form>
-        <div id="panel-google-login" class="hidden space-y-2">
-          <button type="button" id="btn-google-login" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
-            <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-            <span id="btn-google-text">Masuk dengan Google</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- 1. LOGIN VIEW (VERSI LAMA BERLOGO) -->
+  <div id="view-login" class="hidden w-full max-w-sm mx-auto my-auto flex flex-col items-center">
+    <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-32 h-32 object-contain mx-auto mb-2" />
+    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-wide text-center mb-4">CPM CONTROL SYSTEM</h1>
 
-  <div id="view-change-pass" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-5 space-y-3">
-      <h2 class="text-sm font-bold text-slate-900">Ganti Password Awal</h2>
-      <form id="form-change-pass" class="space-y-3">
-        <input id="cp-new" type="password" required placeholder="Password baru (min 6 karakter)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-        <input id="cp-confirm" type="password" required placeholder="Ulangi password baru" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-        <button type="submit" class="w-full bg-[#E30613] text-white font-bold py-2.5 rounded-lg text-xs">Simpan Password</button>
+    <div class="w-full cpm-card-red rounded-2xl p-5 sm:p-6">
+      <h2 class="text-sm sm:text-base font-bold text-center tracking-wide mb-4">PORTAL MASUK SISTEM</h2>
+
+      <div class="grid grid-cols-2 gap-1 bg-black/25 p-1 rounded-lg mb-4">
+        <button type="button" id="tab-staff" class="py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition">
+          Staf (NIK)
+        </button>
+        <button type="button" id="tab-admin" class="py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition">
+          Admin / Manager
+        </button>
+      </div>
+
+      <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-amber-100 text-slate-900 text-xs font-semibold border border-amber-300"></div>
+
+      <form id="form-login" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-white mb-1">NIK</label>
+          <input id="login-nik" type="text" required placeholder="Masukkan NIK (contoh: 9002)"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-white mb-1">Password / PIN</label>
+          <input id="login-pass" type="password" required placeholder="Masukkan kata sandi (default: 123456)"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
+        </div>
+        <button type="submit" id="btn-login" class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow flex items-center justify-center gap-2">
+          <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-login-text">Masuk Aplikasi</span>
+        </button>
       </form>
+
+      <div id="panel-google-login" class="hidden space-y-3 text-center">
+        <p class="text-xs text-white/90">
+          Khusus Admin, HRD, SPV/Manager, Finance, dan Dirut menggunakan akun Google yang terdaftar.
+        </p>
+        <button type="button" id="btn-google-login"
+          class="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 font-semibold py-2.5 rounded-lg text-sm transition shadow">
+          <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
+          <span id="btn-google-text">Masuk dengan Google</span>
+        </button>
+      </div>
     </div>
+
+    <footer class="mt-5 text-center text-xs text-slate-500">&copy; 2026 CPM MANAGEMENT SYSTEM</footer>
   </div>
 
-  <div id="view-dashboard" class="hidden max-w-md mx-auto min-h-screen bg-white shadow-xl p-4 space-y-4">
-    <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
+  <!-- 2. WAJIB GANTI PASSWORD VIEW -->
+  <div id="view-change-pass" class="hidden w-full max-w-sm mx-auto my-auto bg-white rounded-2xl shadow-lg p-6">
+    <h2 class="text-lg font-bold text-slate-900 mb-1">Ganti Password Pertama Kali</h2>
+    <p class="text-xs text-slate-500 mb-4">
+      Demi keamanan, Anda wajib mengganti password default (<strong>123456</strong>) dengan password baru sebelum masuk ke dashboard.
+    </p>
+    <div id="cp-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200"></div>
+    <form id="form-change-pass" class="space-y-4">
       <div>
-        <h2 id="dash-nama" class="text-base font-bold text-slate-900">-</h2>
-        <p id="dash-meta" class="text-[11px] text-slate-500">-</p>
-        <p class="text-[11px] text-slate-600 mt-0.5"><span id="dash-client">-</span> • <span id="dash-area">-</span></p>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (min. 6 karakter)</label>
+        <input id="cp-new" type="password" required minlength="6" placeholder="Tidak boleh 123456 atau NIK"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
       </div>
-      <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">Keluar</button>
-    </div>
-
-    <div class="grid grid-cols-3 gap-2">
-      <button type="button" id="btn-open-attendance" class="py-2.5 px-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Absensi</button>
-      <button type="button" id="btn-open-report" class="py-2.5 px-2 rounded-xl bg-[#E30613] text-white text-xs font-bold"><span id="btn-report-sub">Inspeksi Cleaning</span></button>
-      <button type="button" id="btn-open-history" class="py-2.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200">Riwayat</button>
-    </div>
-
-    <div id="attendance-panel" class="hidden border-t border-slate-200 pt-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Absensi Kehadiran</h3>
-        <button type="button" id="btn-close-attendance" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold">Tutup</button>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+        <input id="cp-confirm" type="password" required minlength="6" placeholder="Ulangi password baru"
+          class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm" />
       </div>
-      <div id="att-banner" class="hidden"></div>
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span id="att-gps-text" class="font-semibold text-slate-800">Menunggu GPS...</span>
-          <button type="button" id="btn-refresh-gps" class="text-[11px] font-bold text-[#E30613] hover:underline shrink-0">Refresh GPS</button>
+      <button type="submit" id="btn-cp" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+        Simpan &amp; Masuk Dashboard
+      </button>
+    </form>
+  </div>
+
+  <!-- 3. DASHBOARD VIEW -->
+  <div id="view-dashboard" class="hidden w-full max-w-md mx-auto my-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+    <!-- HEADER UTAMA GLOBAL (LOGO TRANSPRAN TANPA BOX + IDENTITAS + KELUAR) -->
+    <div class="cpm-main-header px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-12 h-12 object-contain shrink-0" />
+        <div class="min-w-0">
+          <h2 id="dash-nama" class="text-base font-bold text-slate-900 truncate">-</h2>
+          <p id="dash-meta" class="text-[11px] font-medium text-slate-600 truncate">-</p>
+          <p class="text-[11px] font-semibold text-slate-700 truncate mt-0.5">
+            <span id="dash-client">-</span> &bull; <span id="dash-area">-</span>
+          </p>
         </div>
-        <div id="att-gps-detail" class="text-[10px] text-slate-500">-</div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="att-type-in" data-type="IN" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white">Masuk</button>
-        <button type="button" id="att-type-out" data-type="OUT" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">Pulang</button>
+      <button id="btn-logout" class="bg-rose-100/90 hover:bg-rose-200 text-rose-950 text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0 transition shadow-sm">
+        Keluar
+      </button>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-5">
+      <!-- 3 TOMBOL UTAMA (SHADOW + RIWAYAT BIRU MUDA) -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" id="btn-open-attendance"
+          class="px-3 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-center transition cpm-menu-shadow">
+          <div class="text-xs sm:text-sm font-bold">Absensi</div>
+        </button>
+        <button type="button" id="btn-open-report"
+          class="px-3 py-3 rounded-xl bg-[#E30613] hover:bg-[#c20510] text-white text-center transition cpm-menu-shadow">
+          <div id="btn-report-sub" class="text-xs sm:text-sm font-bold leading-tight">Inspeksi Cleaning</div>
+        </button>
+        <button type="button" id="btn-open-history"
+          class="px-3 py-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-200 text-center transition cpm-menu-shadow">
+          <div class="text-xs sm:text-sm font-bold">Riwayat</div>
+        </button>
       </div>
-      <div id="overtime-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2">
-        <p id="overtime-summary-text" class="text-[11px] text-indigo-950 font-medium"></p>
-        <button type="button" id="btn-toggle-overtime" class="w-full py-2 rounded-lg bg-indigo-700 text-white text-xs font-bold">Mode Lembur</button>
-        <div id="overtime-form" class="hidden space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-ot="OT_IN" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">Lembur Masuk</button>
-            <button type="button" data-ot="OT_OUT" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Lembur Pulang</button>
+
+      <!-- MODUL ABSENSI -->
+      <div id="attendance-panel" class="hidden border-t border-slate-200 pt-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Absensi Kehadiran</h3>
+            <p id="att-role-hint" class="text-[11px] text-slate-500">Kamera depan aktif otomatis saat masuk menu.</p>
           </div>
-          <input id="att-overtime-note" type="text" placeholder="Keterangan lembur (wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          <button type="button" id="btn-close-attendance"
+            class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+            Tutup
+          </button>
         </div>
-      </div>
-      <div id="security-checkpoint-box" class="hidden">
-        <input id="att-checkpoint" type="text" placeholder="Pos / Checkpoint (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-      </div>
-      <div id="att-reason-box" class="hidden">
-        <input id="att-reason" type="text" placeholder="Alasan di luar radius (wajib untuk Zona Kuning)" class="w-full px-3 py-2 rounded-lg border border-amber-300 text-xs" />
-      </div>
-      <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300">
-        <video id="att-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-        <canvas id="att-canvas" class="hidden"></canvas>
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
-          <div class="flex items-center gap-2">
-            <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-11 h-11 object-contain shrink-0" />
-            <div class="min-w-0 flex-1 leading-none">
-              <div id="wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
-              <div id="wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
-              <div id="wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">Lokasi: Memuat GPS...</div>
+
+        <div id="att-banner" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+        <!-- BOX STATUS ZONA GPS (WARNA TIPIS/SAMAR SESUAI ZONA) -->
+        <div id="att-gps-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <span id="att-gps-label" class="text-[11px] font-semibold text-slate-600">Status Lokasi GPS</span>
+            <button type="button" id="btn-refresh-gps" class="text-[11px] font-bold text-[#E30613] hover:underline">
+              Refresh GPS
+            </button>
+          </div>
+          <p id="att-gps-text" class="text-xs font-bold text-slate-800">Menunggu pengambilan lokasi...</p>
+          <p id="att-gps-detail" class="text-[11px] text-slate-600">Radius standar: 50 m (Zona Hijau)</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="att-type-in" data-type="IN" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white shadow-sm">
+            Masuk
+          </button>
+          <button type="button" id="att-type-out" data-type="OUT" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+            Pulang
+          </button>
+        </div>
+
+        <div id="overtime-box" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-950">Absensi Hari Ini Lengkap</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">LEMBUR</span>
+          </div>
+          <p id="overtime-summary-text" class="text-[11px] text-indigo-900">-</p>
+          <button type="button" id="btn-toggle-overtime" class="w-full py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-sm">
+            Mode Lembur
+          </button>
+          <div id="overtime-form" class="hidden space-y-2 pt-1">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="ot-type-in" data-ot="OT_IN" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">
+                Lembur Masuk
+              </button>
+              <button type="button" id="ot-type-out" data-ot="OT_OUT" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">
+                Lembur Pulang
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-950 mb-1">Keterangan Lembur (Wajib)</label>
+              <input id="att-overtime-note" type="text" placeholder="Contoh: Perintah lembur atasan / ganti shift"
+                class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-white text-xs" />
             </div>
           </div>
         </div>
-      </div>
-      <button type="button" id="btn-submit-attendance" disabled class="w-full bg-[#E30613] hover:bg-[#b80510] disabled:bg-slate-300 text-white font-bold py-3 rounded-xl text-sm transition">Kirim Absensi</button>
-    </div>
 
-    <div id="report-panel" class="hidden border-t border-slate-200 pt-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="rep-title" class="text-sm font-bold text-slate-900">Inspeksi &amp; Laporan Cleaning</h3>
-          <p id="rep-subtitle" class="text-[11px] text-slate-500">Pilih kategori, periksa item checklist, lalu ambil foto bukti.</p>
+        <div id="security-checkpoint-box" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Pos / Titik Jaga Security (Opsional)</label>
+          <input id="att-checkpoint" type="text" placeholder="Contoh: Pos Gerbang Utama / Lobby"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
         </div>
-        <button type="button" id="btn-close-report" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold">Tutup</button>
-      </div>
-      <div id="rep-banner" class="hidden"></div>
 
-      <div id="sec-modules-nav" class="hidden grid grid-cols-2 gap-1.5">
-        <button type="button" data-sec-tab="pos" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-bold bg-blue-700 text-white">1. Titik Pos / Patroli</button>
-        <button type="button" data-sec-tab="paket" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">2. Paket Masuk</button>
-        <button type="button" data-sec-tab="tamu" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">3. Tamu Masuk</button>
-        <button type="button" data-sec-tab="inventaris" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">4. Inventaris Pos</button>
-        <button type="button" data-sec-tab="kendaraan" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">5. Kontrol Kendaraan</button>
-        <button type="button" data-sec-tab="apel" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">6. Apel Serah Terima</button>
-        <button type="button" data-sec-tab="jadwal" class="col-span-2 sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left font-semibold bg-slate-100 text-slate-700">7. Jadwal Shift Anggota</button>
+        <div id="att-reason-box" class="hidden">
+          <label class="block text-xs font-semibold text-amber-800 mb-1">Alasan di luar radius (wajib untuk Zona Kuning)</label>
+          <textarea id="att-reason" rows="2" placeholder="Alasan di luar radius (wajib untuk Zona Kuning)"
+            class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-amber-50/70 text-xs"></textarea>
+        </div>
+
+        <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-slate-300 shadow-inner">
+          <video id="att-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+          <canvas id="att-canvas" class="hidden"></canvas>
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 pt-7 pb-2 px-2.5 wm-grad-white">
+            <div class="flex items-center gap-2">
+              <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-11 h-11 object-contain shrink-0" />
+              <div class="min-w-0 flex-1 leading-none">
+                <div id="wm-clock" class="text-base font-bold tracking-tight text-[#B90510]">--:--:--</div>
+                <div id="wm-date" class="text-[9px] font-semibold text-slate-900 mt-0.5">-</div>
+                <div id="wm-location" class="text-[8.5px] font-medium text-slate-700 leading-tight line-clamp-2 mt-0.5">
+                  Lokasi: Memuat GPS...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-submit-attendance"
+          class="w-full bg-[#E30613] hover:bg-[#b80510] disabled:bg-slate-300 text-white font-bold py-3 rounded-xl text-sm transition shadow">
+          Kirim Absensi
+        </button>
       </div>
 
-      <div id="pkg-handover-active-box" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 text-xs">
-        <div class="font-bold text-blue-950">Mode Serah Terima Paket</div>
-        <div id="pkg-handover-active-summary" class="space-y-1 text-[11px] text-blue-900"></div>
-        <button type="button" id="btn-cancel-pkg-mode" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-[11px] font-bold">Batal &amp; Kembali ke Riwayat</button>
-      </div>
-
-      <div id="standard-report-form" class="space-y-2.5">
-        <div>
-          <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Kategori</label>
-          <select id="rep-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
-        </div>
-        <div id="rep-subarea-box" class="hidden">
-          <input id="rep-subarea" type="text" placeholder="Sub-area (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-        </div>
-        <div>
-          <label id="rep-spot-label" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Titik / Nama Ruangan (Wajib)</label>
-          <input id="rep-spot" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-        </div>
+      <!-- MODUL LAPORAN (CLEANING & KONTROL SECURITY 7 SUB-MODUL) -->
+      <div id="report-panel" class="hidden border-t border-slate-200 pt-4 space-y-3.5">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-800">Checklist Pemeriksaan</span>
-          <span id="rep-checklist-summary" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Semua Normal</span>
-        </div>
-        <div id="rep-checklist-container" class="space-y-1.5"></div>
-        <div>
-          <label id="rep-notes-label" class="block text-[10px] font-semibold text-slate-600 mb-0.5">Catatan Lapangan (Opsional)</label>
-          <textarea id="rep-notes" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
-        </div>
-      </div>
-
-      <div id="sec-panel-paket" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <h4 class="font-bold text-slate-900">Catat Paket Masuk</h4>
-        <select id="pkg-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-          <option value="Paket">Paket</option>
-          <option value="Dokumen">Dokumen</option>
-        </select>
-        <input id="pkg-courier" type="text" placeholder="Ekspedisi / Kurir (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="pkg-recipient" type="text" placeholder="Penerima / Divisi Tujuan (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <textarea id="pkg-notes" rows="2" placeholder="Catatan paket (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></textarea>
-      </div>
-
-      <div id="sec-panel-tamu" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <h4 class="font-bold text-slate-900">Catat Tamu Masuk</h4>
-        <input id="guest-name" type="text" placeholder="Nama Tamu (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="guest-company" type="text" placeholder="Perusahaan / Asal" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="guest-purpose" type="text" placeholder="Keperluan (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="guest-meet" type="text" placeholder="Bertemu / PIC / Divisi (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="guest-vehicle" type="text" placeholder="No. Polisi / Kendaraan" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <button type="button" id="btn-save-guest" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-bold">Simpan Tamu Masuk</button>
-      </div>
-
-      <div id="sec-panel-inventaris" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <h4 class="font-bold text-slate-900">Checklist Inventaris Pos</h4>
-        <div id="inv-checklist-container" class="space-y-1.5"></div>
-        <textarea id="inv-notes" rows="2" placeholder="Catatan inventaris" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></textarea>
-        <button type="button" id="btn-save-inv" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-bold">Simpan Inventaris</button>
-      </div>
-
-      <div id="sec-panel-kendaraan" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <h4 class="font-bold text-slate-900">Kontrol Kendaraan Keluar</h4>
-        <input id="veh-type" type="text" placeholder="Jenis Mobil (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="veh-plate" type="text" placeholder="No. Polisi (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <input id="veh-user" type="text" placeholder="Nama Pengguna / Pengemudi (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-        <select id="veh-owner" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-          <option value="Inventaris">Inventaris</option>
-          <option value="Staf Klien">Staf Klien</option>
-        </select>
-        <button type="button" id="btn-save-veh" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-bold">Catat Kendaraan Keluar</button>
-      </div>
-
-      <div id="sec-panel-apel" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
-        <h4 class="font-bold text-slate-900">Apel Serah Terima Shift</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
-            <label>
+            <h3 id="rep-title" class="text-sm font-bold text-slate-900">Inspeksi &amp; Laporan Cleaning</h3>
+            <p id="rep-subtitle" class="text-[11px] text-slate-500">Pilih kategori, periksa item checklist, lalu ambil foto bukti.</p>
+          </div>
+          <button type="button" id="btn-close-report"
+            class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+            Tutup
+          </button>
+        </div>
+
+        <div id="rep-banner" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+
+        <!-- MENU 7 SUB-MODUL SECURITY -->
+        <div id="sec-modules-nav" class="hidden grid grid-cols-2 gap-1.5">
+          <button type="button" data-sec-tab="pos" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-bold bg-blue-700 text-white text-left">1. Titik Pos (QR)</button>
+          <button type="button" data-sec-tab="paket" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">2. Paket Ekspedisi</button>
+          <button type="button" data-sec-tab="tamu" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">3. Daftar Tamu</button>
+          <button type="button" data-sec-tab="inventaris" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">4. Inventaris Pos</button>
+          <button type="button" data-sec-tab="kendaraan" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">5. Mobil Inventaris</button>
+          <button type="button" data-sec-tab="apel" class="sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">6. Serah Terima Shift</button>
+          <button type="button" data-sec-tab="jadwal" class="sec-mod-btn col-span-2 px-2.5 py-2 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 text-left">7. Anggota &amp; Jadwal Shift</button>
+        </div>
+
+        <!-- FORM STANDAR (CLEANING & POIN 1 POS SECURITY) -->
+        <div id="standard-report-form" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Kategori Inspeksi</label>
+              <select id="rep-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold"></select>
+            </div>
+            <div id="rep-subarea-box">
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Sub-Area</label>
+              <select id="rep-subarea" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                <option value="Lobby">Lobby</option>
+                <option value="Floor / Hall">Floor / Hall</option>
+                <option value="Koridor">Koridor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label id="rep-spot-label" class="block text-[11px] font-semibold text-slate-700">Titik / Nama Ruangan (Wajib)</label>
+              <button type="button" id="btn-toggle-qr-rep" class="text-[11px] font-semibold text-[#E30613] hover:underline">Scan QR Titik</button>
+            </div>
+            <input id="rep-spot" type="text" placeholder="Contoh: Toilet Lantai 1 / Ruang Kerja Direktur"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <div id="rep-qr-box" class="hidden pt-1 text-center space-y-2">
+              <div id="rep-qr-reader"></div>
+              <button type="button" id="btn-close-qr-rep" class="px-3 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-semibold">
+                Tutup QR Scanner
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-800">Daftar Pemeriksaan</span>
+              <span id="rep-checklist-summary" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Semua Normal</span>
+            </div>
+            <div id="rep-checklist-container" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <label id="rep-notes-label" class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Lapangan (Opsional)</label>
+            <textarea id="rep-notes" rows="2" placeholder="Contoh: Kondisi aman / tuliskan rincian jika ada item bermasalah."
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs"></textarea>
+          </div>
+        </div>
+
+        <!-- SUB-MODUL 2: PAKET EKSPEDISI -->
+        <div id="sec-panel-paket" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold text-slate-900">Input Paket Ekspedisi (Surat / Barang)</h4>
+          <p class="text-[11px] text-slate-500">Paket yang belum diserahkan dapat dipantau &amp; diserahkan langsung di tab <b>Riwayat Laporan</b>.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="pkg-type" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+              <option value="Surat / Dokumen">Surat / Dokumen</option>
+              <option value="Barang">Barang</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <input id="pkg-courier" type="text" placeholder="Ekspedisi / Kurir" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+          <input id="pkg-recipient" type="text" placeholder="Tujuan / Penerima (contoh: Dept Finance)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          <input id="pkg-notes" type="text" placeholder="Keterangan paket (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+        </div>
+
+        <!-- SUB-MODUL 3: DAFTAR TAMU -->
+        <div id="sec-panel-tamu" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold text-slate-900">Daftar Tamu &amp; Kendaraan Tamu</h4>
+          <p class="text-[11px] text-slate-500">Tamu aktif &amp; tombol <b>Catat Keluar</b> tersedia di tab <b>Riwayat Laporan</b>.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="guest-name" type="text" placeholder="Nama Tamu" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input id="guest-company" type="text" placeholder="Asal / Perusahaan" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="guest-purpose" type="text" placeholder="Keperluan (contoh: Meeting)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input id="guest-meet" type="text" placeholder="Bertemu / PIC / Divisi (contoh: Pak Aris HRD)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+          <input id="guest-vehicle" type="text" placeholder="Kendaraan &amp; No. Pol Tamu (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          <button type="button" id="btn-save-guest" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
+            Catat Tamu Masuk
+          </button>
+        </div>
+
+        <!-- SUB-MODUL 4: CHECKLIST INVENTARIS POS -->
+        <div id="sec-panel-inventaris" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold text-slate-900">Checklist Inventaris Pos (9 Item)</h4>
+          <div id="inv-checklist-container" class="space-y-1.5"></div>
+          <input id="inv-notes" type="text" placeholder="Catatan inventaris (wajib jika ada kurang/rusak)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          <button type="button" id="btn-save-inv" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
+            Simpan Checklist Inventaris
+          </button>
+        </div>
+
+        <!-- SUB-MODUL 5: KONTROL MOBIL INVENTARIS & STAF KLIEN -->
+        <div id="sec-panel-kendaraan" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold text-slate-900">Kontrol Kendaraan Inventaris &amp; Staf Klien</h4>
+          <p class="text-[11px] text-slate-500">Kendaraan yang belum kembali &amp; tombol <b>Catat Masuk</b> ada di tab <b>Riwayat Laporan</b>.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="veh-type" type="text" placeholder="Jenis Mobil (contoh: Avanza)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input id="veh-plate" type="text" placeholder="No. Polisi" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="veh-user" type="text" placeholder="Pengguna / Driver" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <select id="veh-owner" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+              <option value="Inventaris Kantor">Inventaris Kantor</option>
+              <option value="Staf / Pegawai Klien">Staf / Pegawai Klien</option>
+            </select>
+          </div>
+          <button type="button" id="btn-save-veh" class="w-full py-2.5 rounded-lg bg-[#E30613] hover:bg-[#b80510] text-white text-xs font-bold">
+            Catat Kendaraan Keluar
+          </button>
+        </div>
+
+        <!-- SUB-MODUL 6: SERAH TERIMA SHIFT -->
+        <div id="sec-panel-apel" class="hidden space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <h4 class="text-xs font-bold text-slate-900">Serah Terima Shift (Foto Apel)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Dari Shift</label>
               <select id="handover-from-shift" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
                 <option value="Shift 1">Shift 1</option>
                 <option value="Shift 2">Shift 2</option>
@@ -267,7 +461,7 @@
               <div class="grid grid-cols-3 gap-1.5">
                 <input id="temp-name" type="text" placeholder="Nama" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
                 <input id="temp-phone" type="text" placeholder="No. HP" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
-                <select id="temp-shift" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+                <select id="temp-shift" class="px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs">
                   <option value="Shift 1">Shift 1</option>
                   <option value="Shift 2">Shift 2</option>
                   <option value="Shift 3">Shift 3</option>
@@ -317,7 +511,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Dashboard Riwayat</h3>
-            <p id="hist-subtitle" class="text-[11px] text-slate-500">Cut-off CPM tgl 15 • Default periode berjalan.</p>
+            <p class="text-[11px] text-slate-500">Cut-off CPM tgl 15 &bull; Default periode berjalan.</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-refresh-history" class="text-xs font-semibold text-[#E30613] hover:underline">Muat Ulang</button>
@@ -333,27 +527,21 @@
           <button type="button" id="hist-tab-rep" class="py-1.5 rounded-md text-xs font-semibold text-slate-600">Laporan Cleaning</button>
         </div>
 
-        <!-- FILTER PERIODE ABSENSI (CUT-OFF 15) -->
+        <!-- FILTER PERIODE 2 BARIS (SERAGAM HALUS) -->
         <div id="att-period-bar" class="relative space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-semibold text-slate-600 shrink-0">Periode:</span>
             <button type="button" id="att-period-btn"
-              class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-left hover:border-slate-400 transition">
+              class="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-left hover:border-slate-400 transition shadow-sm">
               <div class="min-w-0 leading-tight">
                 <div id="att-period-title" class="text-xs font-bold text-slate-900 truncate">Periode Berjalan : -</div>
                 <div id="att-period-range" class="text-[10px] font-medium text-slate-500 mt-0.5">--/--/---- - --/--/----</div>
               </div>
-              <span class="text-slate-400 text-xs shrink-0">▾</span>
+              <span class="text-slate-400 text-xs shrink-0">&#9662;</span>
             </button>
           </div>
           <div id="att-period-menu" class="hidden absolute right-0 left-14 z-30 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1"></div>
           <select id="att-period-select" class="hidden"></select>
-        </div>
-
-        <!-- FILTER BULAN KALENDER LAPORAN (3 BULAN TERAKHIR, TANPA CUT-OFF) -->
-        <div id="rep-month-bar" class="hidden flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold text-slate-600 shrink-0">Bulan:</span>
-          <select id="rep-month-select" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900"></select>
         </div>
 
         <div id="att-history" class="space-y-2 text-xs text-slate-600"></div>
@@ -409,16 +597,16 @@
     </div>
   </div>
 
-  <!-- MODAL SERAH TERIMA PAKET (RINGKASAN TIKET AWAL) -->
+  <!-- MODAL SERAH TERIMA PAKET -->
   <div id="modal-handover-pkg" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-5 space-y-3">
       <h3 class="text-sm font-bold text-slate-900">Serah Terima Paket</h3>
-      <div id="pkg-handover-info" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-[11px] text-slate-700">-</div>
+      <p id="pkg-handover-info" class="text-xs text-slate-600">-</p>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Penerima Akhir (Wajib)</label>
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Penerima Paket (Wajib)</label>
         <input id="pkg-receiver-name" type="text" placeholder="Contoh: Ibu Rina (Finance)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
       </div>
-      <p class="text-[11px] text-slate-500">Petugas yang menyerahkan otomatis tercatat dari akun Anda. Klik <b>Buka Kamera</b> untuk langsung memfoto bukti serah terima.</p>
+      <p class="text-[11px] text-slate-500">Petugas yang menyerahkan otomatis tercatat dari akun Anda. Kamera live akan dibuka untuk foto bukti ber-watermark.</p>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" id="btn-cancel-pkg-handover" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Batal</button>
         <button type="button" id="btn-confirm-pkg-handover" class="py-2.5 rounded-xl bg-[#E30613] text-white text-xs font-bold">Buka Kamera</button>
@@ -429,7 +617,7 @@
   <!-- MODAL SUKSES -->
   <div id="modal-success-att" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl p-6 text-center space-y-4">
-      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">&#10003;</div>
       <div class="space-y-1.5">
         <p id="success-badge" class="text-[11px] font-bold uppercase tracking-wider text-[#E30613]">LAPORAN TERSIMPAN</p>
         <p id="success-message" class="text-sm leading-relaxed text-slate-800 font-medium">-</p>
@@ -441,18 +629,22 @@
     </div>
   </div>
 
-  <!-- MODAL PREVIEW FOTO (BERSIH TANPA TOMBOL GOOGLE DRIVE) -->
+  <!-- MODAL PREVIEW FOTO -->
   <div id="modal-photo-view" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-xl">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
         <span id="photo-view-title" class="text-xs font-bold truncate">Bukti Foto</span>
         <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-stone-900 text-[11px] font-bold shrink-0">Tutup</button>
       </div>
-      <div class="p-3 bg-slate-100 space-y-2">
+      <div class="p-3 bg-slate-100 space-y-2.5">
         <img id="photo-view-img" alt="Bukti Foto" class="w-full aspect-[3/4] object-cover rounded-xl bg-slate-900" />
         <div id="photo-view-hint" class="hidden text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">
-          Gagal memuat pratinjau foto. Pastikan koneksi stabil dan coba tutup lalu buka ulang.
+          Pratinjau langsung diblokir browser/akun. Gunakan tombol di bawah untuk membuka foto di Google Drive.
         </div>
+        <a id="photo-view-drive-link" href="#" target="_blank" rel="noopener noreferrer"
+          class="hidden block w-full text-center py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">
+          Buka di Google Drive
+        </a>
       </div>
     </div>
   </div>
@@ -541,10 +733,9 @@
     let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null };
     let cachedAttendanceLogs = [];
     const expandedDays = new Set();
-    const expandedRepDays = new Set();
 
     let repFacingMode = "environment", repQrScanner = null, checklistState = {}, activeSecTab = "pos";
-    let pendingPkgHandover = null, pendingPkgHandoverReceiver = "";
+    let pendingPkgHandoverId = null, pendingPkgHandoverReceiver = "";
 
     let gpsState = {
       ok: false, lat: null, lng: null, accuracyMeters: null, distanceMeters: null,
@@ -574,6 +765,52 @@
       return map[String(type || "").toUpperCase()] || (type || "-");
     };
 
+    function applyZoneBoxStyle(zone) {
+      const box = document.getElementById("att-gps-box");
+      const label = document.getElementById("att-gps-label");
+      const text = document.getElementById("att-gps-text");
+      const detail = document.getElementById("att-gps-detail");
+      if (!box) return;
+
+      const styles = {
+        GREEN: {
+          box: "bg-emerald-50/80 border-emerald-200 transition-colors",
+          label: "text-[11px] font-semibold text-emerald-700",
+          text: "text-xs font-bold text-emerald-950",
+          detail: "text-[11px] text-emerald-800/85"
+        },
+        YELLOW: {
+          box: "bg-amber-50/85 border-amber-300 transition-colors",
+          label: "text-[11px] font-semibold text-amber-800",
+          text: "text-xs font-bold text-amber-950",
+          detail: "text-[11px] text-amber-900/85"
+        },
+        RED: {
+          box: "bg-rose-50/85 border-rose-200 transition-colors",
+          label: "text-[11px] font-semibold text-rose-700",
+          text: "text-xs font-bold text-rose-950",
+          detail: "text-[11px] text-rose-800/85"
+        },
+        UNCONFIGURED: {
+          box: "bg-sky-50/70 border-sky-200 transition-colors",
+          label: "text-[11px] font-semibold text-sky-800",
+          text: "text-xs font-bold text-sky-950",
+          detail: "text-[11px] text-sky-800/85"
+        },
+        UNKNOWN: {
+          box: "bg-slate-50 border-slate-200 transition-colors",
+          label: "text-[11px] font-semibold text-slate-600",
+          text: "text-xs font-bold text-slate-800",
+          detail: "text-[11px] text-slate-500"
+        }
+      };
+      const st = styles[zone] || styles.UNKNOWN;
+      box.className = `rounded-xl p-3 space-y-1.5 border ${st.box}`;
+      if (label) label.className = st.label;
+      if (text) text.className = st.text;
+      if (detail) detail.className = st.detail;
+    }
+
     function setLoginTab(tab) {
       const isStaff = tab === "staff";
       document.getElementById("tab-staff").className = isStaff
@@ -599,30 +836,32 @@
       document.getElementById("btn-google-text").textContent = "Masuk dengan Google";
     }
 
-    function extractDriveFileIdFromUrl(u) {
-      if (!u) return "";
-      const s = String(u);
-      const m1 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m1) return m1[1];
-      const m2 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (m2) return m2[1];
+    function extractDriveFileId(docData = {}) {
+      if (docData.photoFileId) return String(docData.photoFileId).trim();
+      const candidates = [docData.photoThumbUrl, docData.handoverPhotoUrl, docData.photoViewUrl].filter(Boolean);
+      for (const u of candidates) {
+        const s = String(u);
+        const m1 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (m1) return m1[1];
+        const m2 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (m2) return m2[1];
+      }
       return "";
     }
 
-    function getPhotoCandidates(docData = {}, preferHandover = false) {
+    function getPhotoCandidates(docData = {}) {
+      const id = extractDriveFileId(docData);
       const list = [];
-      const primaryId = preferHandover
-        ? (docData.handoverPhotoFileId || extractDriveFileIdFromUrl(docData.handoverPhotoUrl))
-        : (docData.photoFileId || extractDriveFileIdFromUrl(docData.photoThumbUrl || docData.photoViewUrl));
-
-      if (preferHandover && docData.handoverPhotoUrl) list.push(String(docData.handoverPhotoUrl));
-      if (!preferHandover && docData.photoThumbUrl) list.push(String(docData.photoThumbUrl));
-      if (primaryId) {
-        list.push(`https://drive.google.com/thumbnail?id=${primaryId}&sz=w1000`);
-        list.push(`https://lh3.googleusercontent.com/d/${primaryId}=w1000`);
+      if (docData.handoverPhotoUrl) list.push(String(docData.handoverPhotoUrl));
+      if (docData.photoThumbUrl) list.push(String(docData.photoThumbUrl));
+      if (id) {
+        list.push(`https://drive.google.com/thumbnail?id=${id}&sz=w1000`);
+        list.push(`https://lh3.googleusercontent.com/d/${id}=w1000`);
       }
-      if (!preferHandover && docData.photoViewUrl) list.push(String(docData.photoViewUrl));
-      return [...new Set(list.filter(Boolean))];
+      if (docData.photoViewUrl) list.push(String(docData.photoViewUrl));
+      const unique = [...new Set(list.filter(Boolean))];
+      const driveUrl = id ? `https://drive.google.com/file/d/${id}/view` : (docData.photoViewUrl || docData.photoThumbUrl || "");
+      return { urls: unique, driveUrl };
     }
 
     const setBanner = (elId, type, text) => {
@@ -632,7 +871,7 @@
         info: "bg-sky-50 text-sky-900 border-sky-200",
         ok: "bg-emerald-50 text-emerald-900 border-emerald-200",
         warn: "bg-amber-50 text-amber-950 border-amber-300",
-        err: "bg-red-50 text-red-900 border-red-200"
+        err: "bg-rose-50 text-rose-900 border-rose-200"
       };
       el.className = `p-3 rounded-xl text-xs font-medium border ${styles[type] || styles.info}`;
       el.textContent = text;
@@ -646,13 +885,15 @@
       document.getElementById("modal-success-att").classList.remove("hidden");
     }
 
-    function openPhotoModal(title, urls = []) {
+    function openPhotoModal(title, urls = [], driveUrl = "") {
       const img = document.getElementById("photo-view-img");
       const hint = document.getElementById("photo-view-hint");
+      const link = document.getElementById("photo-view-drive-link");
       const queue = Array.isArray(urls) ? [...urls] : [urls].filter(Boolean);
 
       document.getElementById("photo-view-title").textContent = title || "Bukti Foto";
       hint.classList.add("hidden");
+      if (driveUrl) { link.href = driveUrl; link.classList.remove("hidden"); } else { link.classList.add("hidden"); }
 
       const tryNext = () => {
         const nextUrl = queue.shift();
@@ -672,9 +913,6 @@
     }
     function toDateKey(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-    function toMonthKey(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
     function formatShortTime(d) { return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }); }
     function formatShortDate(d) { return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }); }
@@ -701,26 +939,6 @@
         list.push({ key, label: `${parts.monthLabel} (${parts.rangeLabel})` });
       }
       return list;
-    }
-
-    function getRecentCalendarMonths(count = 3) {
-      const now = new Date();
-      const list = [];
-      for (let i = 0; i < count; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const key = toMonthKey(d);
-        const label = d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
-        list.push({ key, label: i === 0 ? `${label} (Bulan Berjalan)` : label });
-      }
-      return list;
-    }
-
-    function initReportMonthDropdown() {
-      const sel = document.getElementById("rep-month-select");
-      if (sel.options.length > 0) return;
-      const months = getRecentCalendarMonths(3);
-      sel.innerHTML = months.map((m) => `<option value="${m.key}">${escapeHtml(m.label)}</option>`).join("");
-      sel.value = months[0].key;
     }
 
     function startLiveClock() {
@@ -767,6 +985,7 @@
 
     function refreshGps() {
       const gpsText = document.getElementById("att-gps-text"), gpsDetail = document.getElementById("att-gps-detail"), reasonBox = document.getElementById("att-reason-box"), submitBtn = document.getElementById("btn-submit-attendance");
+      applyZoneBoxStyle("UNKNOWN");
       if (!navigator.geolocation) { submitBtn.disabled = true; return; }
       gpsText.textContent = "Mengambil titik lokasi GPS..."; submitBtn.disabled = true;
       navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -780,15 +999,32 @@
         if (Number.isFinite(areaLat) && Number.isFinite(areaLng) && (areaLat !== 0 || areaLng !== 0)) {
           const dist = calcDistanceMeters(lat, lng, areaLat, areaLng);
           gpsState.distanceMeters = dist;
-          if (dist <= radiusMeters) { gpsState.zone = "GREEN"; gpsState.radiusStatus = "IN_RADIUS"; gpsState.approvalStatus = "APPROVED"; reasonBox.classList.add("hidden"); submitBtn.disabled = false; gpsText.textContent = `Zona Hijau — Dalam radius (${dist} m dari ${radiusMeters} m)`; }
-          else if (dist <= maxYellowMeters) { gpsState.zone = "YELLOW"; gpsState.radiusStatus = "OUT_OF_RADIUS"; gpsState.approvalStatus = "PENDING"; reasonBox.classList.remove("hidden"); submitBtn.disabled = false; gpsText.textContent = `Zona Kuning — Di luar radius (${dist} m, batas normal ${radiusMeters} m)`; }
-          else { gpsState.zone = "RED"; gpsState.radiusStatus = "TOO_FAR"; gpsState.approvalStatus = "REJECTED"; reasonBox.classList.remove("hidden"); submitBtn.disabled = true; gpsText.textContent = `Zona Merah — Terlalu jauh (${dist} m, maks ${maxYellowMeters} m)`; }
-        } else { submitBtn.disabled = false; gpsText.textContent = `Koordinat area belum diatur (Akurasi ±${accuracyMeters} m)`; }
+          if (dist <= radiusMeters) {
+            gpsState.zone = "GREEN"; gpsState.radiusStatus = "IN_RADIUS"; gpsState.approvalStatus = "APPROVED";
+            reasonBox.classList.add("hidden"); submitBtn.disabled = false;
+            gpsText.textContent = `Zona Hijau — Dalam radius (${dist} m dari ${radiusMeters} m)`;
+          } else if (dist <= maxYellowMeters) {
+            gpsState.zone = "YELLOW"; gpsState.radiusStatus = "OUT_OF_RADIUS"; gpsState.approvalStatus = "PENDING";
+            reasonBox.classList.remove("hidden"); submitBtn.disabled = false;
+            gpsText.textContent = `Zona Kuning — Di luar radius (${dist} m, batas normal ${radiusMeters} m)`;
+          } else {
+            gpsState.zone = "RED"; gpsState.radiusStatus = "TOO_FAR"; gpsState.approvalStatus = "REJECTED";
+            reasonBox.classList.remove("hidden"); submitBtn.disabled = true;
+            gpsText.textContent = `Zona Merah — Terlalu jauh (${dist} m, maks ${maxYellowMeters} m)`;
+          }
+        } else {
+          submitBtn.disabled = false;
+          gpsText.textContent = `Koordinat area belum diatur (Akurasi ±${accuracyMeters} m)`;
+        }
+        applyZoneBoxStyle(gpsState.zone);
         gpsDetail.textContent = `Akurasi GPS: ±${accuracyMeters} m`;
         const locInfo = await resolveLocationInfo(lat, lng);
         gpsState.locationLabel = locInfo.full;
         ["wm-location", "rep-wm-location"].forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = `${escapeHtml(locInfo.line1)}<br/>${escapeHtml(locInfo.line2)}`; });
-      }, () => { gpsState.ok = false; submitBtn.disabled = true; gpsText.textContent = "Gagal mendapatkan lokasi GPS."; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      }, () => {
+        gpsState.ok = false; gpsState.zone = "RED"; applyZoneBoxStyle("RED");
+        submitBtn.disabled = true; gpsText.textContent = "Gagal mendapatkan lokasi GPS.";
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
     function renderInventoryChecklist() {
@@ -810,30 +1046,24 @@
       document.querySelectorAll(".sec-mod-btn").forEach((b) => {
         const isActive = b.dataset.secTab === tab;
         const spanClass = b.dataset.secTab === "jadwal" ? "col-span-2 " : "";
-        b.setAttribute("class", `${spanClass}sec-mod-btn px-2.5 py-2 rounded-lg text-[11px] text-left transition ${
+        b.className = `${spanClass}px-2.5 py-2 rounded-lg text-[11px] text-left transition ${
           isActive
             ? "font-bold bg-blue-700 text-white shadow-sm ring-2 ring-blue-300"
             : "font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
-        }`);
+        }`;
       });
 
-      const isHandoverMode = tab === "paket_handover";
-      document.getElementById("sec-modules-nav").classList.toggle("hidden", !isSecurityRole() || isHandoverMode);
-      document.getElementById("pkg-handover-active-box").classList.toggle("hidden", !isHandoverMode);
       document.getElementById("standard-report-form").classList.toggle("hidden", tab !== "pos");
       ["paket", "tamu", "inventaris", "kendaraan", "apel", "jadwal"].forEach((k) => {
         document.getElementById(`sec-panel-${k}`).classList.toggle("hidden", tab !== k);
       });
 
-      const usesCamera = ["pos", "paket", "paket_handover", "apel"].includes(tab);
+      const usesCamera = ["pos", "paket", "apel"].includes(tab);
       document.getElementById("shared-camera-section").classList.toggle("hidden", !usesCamera);
 
       const camLabel = document.getElementById("rep-camera-label");
       const submitBtn = document.getElementById("btn-submit-report");
-      if (isHandoverMode) {
-        camLabel.textContent = "Kamera Bukti Serah Terima Paket";
-        submitBtn.textContent = "Tinjau & Konfirmasi Serah Terima";
-      } else if (tab === "paket") {
+      if (tab === "paket") {
         camLabel.textContent = "Kamera Bukti Paket Masuk";
         submitBtn.textContent = "Tinjau & Simpan Paket Masuk";
       } else if (tab === "apel") {
@@ -849,25 +1079,12 @@
 
     document.querySelectorAll(".sec-mod-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        pendingPkgHandover = null;
-        pendingPkgHandoverReceiver = "";
         setBanner("rep-banner", null, "");
         switchSecuritySubTab(btn.dataset.secTab);
       });
     });
 
-    document.getElementById("btn-cancel-pkg-mode").addEventListener("click", async () => {
-      pendingPkgHandover = null;
-      pendingPkgHandoverReceiver = "";
-      await hideAllSubPanels();
-      configureReportFormByRole();
-      initReportMonthDropdown();
-      document.getElementById("history-panel").classList.remove("hidden");
-      await loadReportHistory();
-      document.getElementById("hist-tab-rep").click();
-    });
-
-    function configureReportFormByRole(keepSecTab = false) {
+    function configureReportFormByRole() {
       const sec = isSecurityRole();
       const catSel = document.getElementById("rep-category");
       document.getElementById("sec-modules-nav").classList.toggle("hidden", !sec);
@@ -883,9 +1100,8 @@
       renderChecklist(catSel.value);
       renderInventoryChecklist();
       if (sec) {
-        if (!keepSecTab) switchSecuritySubTab("pos");
+        switchSecuritySubTab("pos");
       } else {
-        document.getElementById("pkg-handover-active-box").classList.add("hidden");
         document.getElementById("standard-report-form").classList.remove("hidden");
         document.getElementById("shared-camera-section").classList.remove("hidden");
         document.getElementById("rep-camera-label").textContent = "Kamera Bukti Laporan";
@@ -988,7 +1204,7 @@
         if (!name || !purpose || !meet) { setBanner("rep-banner", "warn", "Wajib isi nama tamu, keperluan, dan Bertemu / PIC / Divisi."); return; }
         const now = new Date();
         await addDoc(collection(db, "security_guests"), {
-          createdByUid: currentUser.uid, receivedByName: currentProfile.nama || "-", areaName: currentAssignmentLabels.areaLabel,
+          createdByUid: currentUser.uid, areaName: currentAssignmentLabels.areaLabel,
           name, company: document.getElementById("guest-company").value.trim() || "-",
           purpose, meetWith: meet, vehicle: document.getElementById("guest-vehicle").value.trim() || "-",
           status: "MASUK", checkInAt: now.toLocaleString("id-ID", { hour12: false }),
@@ -1031,7 +1247,7 @@
         if (!type || !plate || !user) { setBanner("rep-banner", "warn", "Lengkapi jenis mobil, no. polisi, dan pengguna."); return; }
         const now = new Date();
         await addDoc(collection(db, "security_vehicles"), {
-          createdByUid: currentUser.uid, recordedByName: currentProfile.nama || "-", areaName: currentAssignmentLabels.areaLabel,
+          createdByUid: currentUser.uid, areaName: currentAssignmentLabels.areaLabel,
           type, plate, user, ownerType: document.getElementById("veh-owner").value,
           status: "KELUAR", outAt: now.toLocaleString("id-ID", { hour12: false }),
           createdAtMs: now.getTime(), createdAt: serverTimestamp()
@@ -1070,7 +1286,7 @@
       const box = document.getElementById("roster-staff-results");
       box.innerHTML = matches.length ? matches.map((u) => `
         <div class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2">
-          <div><div class="font-bold text-slate-900">${escapeHtml(u.nama || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(u.cabang || "")} • ${escapeHtml(u.role || "")}</div></div>
+          <div><div class="font-bold text-slate-900">${escapeHtml(u.nama || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(u.cabang || "")} &bull; ${escapeHtml(u.role || "")}</div></div>
           <div class="flex gap-1">
             ${["Shift 1", "Shift 2", "Shift 3"].map((sh) => `<button type="button" data-assign-uid="${escapeHtml(u.uid)}" data-assign-name="${escapeHtml(u.nama || "")}" data-assign-shift="${sh}" class="px-2 py-1 rounded bg-slate-100 hover:bg-blue-700 hover:text-white text-[10px] font-bold">${sh.replace("Shift ", "S")}</button>`).join("")}
           </div>
@@ -1102,69 +1318,24 @@
       loadRosterView();
     });
 
-    // RIWAYAT LAPORAN (CLEANING & SECURITY) — BULAN KALENDER + AKORDEON HARIAN + KARTU PASANGAN
+    // RIWAYAT TERPADU SECURITY
     async function loadReportHistory() {
       const box = document.getElementById("rep-history");
-      initReportMonthDropdown();
-      const selectedMonth = document.getElementById("rep-month-select").value || toMonthKey(new Date());
-
       if (!isSecurityRole()) {
         try {
-          const snap = await getDocs(query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(120)));
-          const items = [];
-          snap.forEach((d) => {
-            const x = d.data();
-            if (toMonthKey(getLogDate(x)) === selectedMonth) items.push(x);
-          });
+          const snap = await getDocs(query(collection(db, "cleaning_reports"), where("uid", "==", currentUser.uid), limit(20)));
+          const items = []; snap.forEach((d) => items.push(d.data()));
           items.sort((a, b) => getLogDate(b) - getLogDate(a));
-          if (!items.length) { box.innerHTML = `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning pada bulan ini.</p>`; return; }
-
-          const groups = new Map();
-          items.forEach((x) => {
-            const d = getLogDate(x), dk = toDateKey(d);
-            if (!groups.has(dk)) groups.set(dk, { date: d, rows: [] });
-            groups.get(dk).rows.push(x);
-          });
-
-          box.innerHTML = Array.from(groups.keys()).sort((a, b) => b.localeCompare(a)).map((dk) => {
-            const g = groups.get(dk);
-            const isOpen = expandedRepDays.has(`cln_${dk}`);
-            const totalIssues = g.rows.reduce((sum, r) => sum + Number(r.issueCount || 0), 0);
+          box.innerHTML = items.length ? items.map((x) => {
+            const p = getPhotoCandidates(x);
             return `
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                <button type="button" data-toggle-rep-day="cln_${dk}" class="w-full text-left flex items-center justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
-                      <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">${g.rows.length} Laporan</span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold ${totalIssues === 0 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${totalIssues === 0 ? "Semua Aman" : `${totalIssues} Temuan`}</span>
-                    </div>
-                  </div>
-                  <span class="text-[11px] font-semibold text-[#E30613] shrink-0">${isOpen ? "Tutup ▲" : "Buka ▼"}</span>
-                </button>
-                ${isOpen ? `
-                  <div class="border-t border-slate-200 pt-2 space-y-2">
-                    ${g.rows.map((x) => {
-                      const urls = getPhotoCandidates(x, false);
-                      return `
-                        <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
-                          <div class="flex justify-between gap-2 font-bold text-slate-900">
-                            <span>${escapeHtml(x.category || "Laporan")} • ${escapeHtml(x.spot || "-")}</span>
-                            <span class="text-[10px] ${Number(x.issueCount || 0) === 0 ? "text-emerald-700" : "text-amber-800"}">${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}</span>
-                          </div>
-                          <div class="text-[10px] text-slate-500">${escapeHtml(x.clientTimestamp || "-")}</div>
-                          ${x.notes ? `<div class="text-[10px] text-slate-700">Catatan: ${escapeHtml(x.notes)}</div>` : ""}
-                          ${urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Inspeksi Cleaning • ${x.spot || ""}`, urls }))}" class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
-                        </div>
-                      `;
-                    }).join("")}
-                  </div>
-                ` : ""}
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between font-bold text-slate-900"><span>${escapeHtml(x.category || "Laporan")} &bull; ${escapeHtml(x.spot || "-")}</span><span>${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}</span></div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(x.clientTimestamp || "-")}</div>
+                ${p.urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Inspeksi Cleaning &bull; ${x.spot || ""}`, urls: p.urls, driveUrl: p.driveUrl }))}" class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
               </div>
             `;
-          }).join("");
-
-          bindRepAccordionButtons(box);
+          }).join("") : `<p class="text-[11px] text-slate-400">Belum ada laporan cleaning.</p>`;
           bindPhotoButtons(box);
         } catch (err) {
           box.innerHTML = `<p class="text-[11px] text-rose-700">Gagal memuat riwayat cleaning: ${escapeHtml(err.message || "Akses ditolak")}</p>`;
@@ -1173,12 +1344,12 @@
       }
 
       const defs = [
-        { key: "pos", col: "security_reports", max: 100 },
-        { key: "pkg", col: "security_packages", max: 100 },
-        { key: "guest", col: "security_guests", max: 100 },
-        { key: "inv", col: "security_inventory_checks", max: 50 },
-        { key: "veh", col: "security_vehicles", max: 100 },
-        { key: "ho", col: "security_shift_handovers", max: 50 }
+        { key: "pos", col: "security_reports", max: 20 },
+        { key: "pkg", col: "security_packages", max: 20 },
+        { key: "guest", col: "security_guests", max: 20 },
+        { key: "inv", col: "security_inventory_checks", max: 10 },
+        { key: "veh", col: "security_vehicles", max: 20 },
+        { key: "ho", col: "security_shift_handovers", max: 10 }
       ];
       const settled = await Promise.allSettled(defs.map((d) => getDocs(query(collection(db, d.col), limit(d.max)))));
       const dataMap = { pos: [], pkg: [], guest: [], inv: [], veh: [], ho: [] };
@@ -1204,164 +1375,47 @@
       const pendingHtml = `
         <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
           <div class="text-[11px] font-bold text-amber-950">Status Menggantung Lintas-Shift</div>
-          <div class="text-[11px] text-amber-900">Paket belum diserahkan: <b>${openPkgs.length}</b> • Tamu aktif: <b>${openGuests.length}</b> • Mobil keluar: <b>${openVehs.length}</b></div>
+          <div class="text-[11px] text-amber-900">Paket belum diserahkan: <b>${openPkgs.length}</b> &bull; Tamu aktif: <b>${openGuests.length}</b> &bull; Mobil keluar: <b>${openVehs.length}</b></div>
           ${openPkgs.map((p) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div>
-              <div class="font-bold text-slate-900">Paket: ${escapeHtml(p.courier || "-")} → ${escapeHtml(p.recipient || "-")}</div>
-              <div class="text-[10px] text-slate-500">Diterima: ${escapeHtml(p.receivedAt || "-")} • Oleh: ${escapeHtml(p.receivedByName || p.nama || "-")}</div>
-            </div>
+            <div><div class="font-bold text-slate-900">Paket: ${escapeHtml(p.courier || "-")} &rarr; ${escapeHtml(p.recipient || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(p.receivedAt || "")}</div></div>
             <button type="button" data-open-pkg="${p.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Serahkan</button>
           </div>`).join("")}
           ${openGuests.map((g) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div>
-              <div class="font-bold text-slate-900">Tamu: ${escapeHtml(g.name || "-")} (${escapeHtml(g.meetWith || g.purpose || "-")})</div>
-              <div class="text-[10px] text-slate-500">Masuk: ${escapeHtml(g.checkInAt || "-")}</div>
-            </div>
+            <div><div class="font-bold text-slate-900">Tamu: ${escapeHtml(g.name || "-")} (${escapeHtml(g.meetWith || g.purpose || "-")})</div><div class="text-[10px] text-slate-500">Masuk: ${escapeHtml(g.checkInAt || "")}</div></div>
             <button type="button" data-close-guest="${g.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Catat Keluar</button>
           </div>`).join("")}
           ${openVehs.map((v) => `<div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2">
-            <div>
-              <div class="font-bold text-slate-900">Mobil: ${escapeHtml(v.type || "-")} • ${escapeHtml(v.plate || "-")}</div>
-              <div class="text-[10px] text-slate-500">${escapeHtml(v.user || "-")} (${escapeHtml(v.ownerType || "-")}) • Keluar: ${escapeHtml(v.outAt || "-")}</div>
-            </div>
+            <div><div class="font-bold text-slate-900">Mobil: ${escapeHtml(v.type || "-")} &bull; ${escapeHtml(v.plate || "-")}</div><div class="text-[10px] text-slate-500">${escapeHtml(v.user || "-")} (${escapeHtml(v.ownerType || "-")})</div></div>
             <button type="button" data-close-veh="${v.id}" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[10px] font-bold shrink-0">Catat Masuk</button>
           </div>`).join("")}
         </div>
       `;
 
-      // BANGUN FEED LENGKAP (SIKLUS SELESAI DIGABUNG 1 KARTU & DIKELOMPOKKAN PADA TANGGAL SELESAI)
       const feed = [];
-
-      dataMap.pos.forEach((x) => {
-        const dt = getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`,
-          badgeCls: Number(x.issueCount || 0) === 0 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900",
-          title: `Titik Pos • ${x.spot || "-"}`,
-          meta: `${x.clientTimestamp || "-"} • Petugas: ${x.nama || "-"}`,
-          photos: [{ label: "Lihat Foto", title: `Titik Pos • ${x.spot || "-"}`, urls: getPhotoCandidates(x, false) }]
-        });
-      });
-
-      dataMap.pkg.filter((x) => x.status === "DISERAHKAN").forEach((x) => {
-        const dt = x.completedAtMs ? new Date(Number(x.completedAtMs)) : getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: "SELESAI", badgeCls: "bg-emerald-100 text-emerald-800",
-          title: `Paket Selesai • ${x.courier || "-"} → ${x.recipient || "-"}`,
-          meta: `Diterima: ${x.receivedAt || "-"} (${x.receivedByName || "-"}) • Diserahkan: ${x.handoverAt || "-"} ke ${x.handoverReceiver || "-"} oleh ${x.handoverByName || "-"}`,
-          photos: [
-            { label: "Foto Terima", title: `Paket Masuk • ${x.courier || "-"}`, urls: getPhotoCandidates(x, false) },
-            { label: "Foto Serah", title: `Serah Terima Paket • ${x.handoverReceiver || "-"}`, urls: getPhotoCandidates(x, true) }
-          ]
-        });
-      });
-
-      dataMap.guest.filter((x) => x.status === "KELUAR").forEach((x) => {
-        const dt = x.completedAtMs ? new Date(Number(x.completedAtMs)) : getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: "SELESAI", badgeCls: "bg-emerald-100 text-emerald-800",
-          title: `Tamu Selesai • ${x.name || "-"}`,
-          meta: `Bertemu: ${x.meetWith || "-"} • Masuk: ${x.checkInAt || "-"} • Keluar: ${x.checkOutAt || "-"}`,
-          photos: []
-        });
-      });
-
-      dataMap.veh.filter((x) => x.status === "MASUK").forEach((x) => {
-        const dt = x.completedAtMs ? new Date(Number(x.completedAtMs)) : getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: "SELESAI", badgeCls: "bg-emerald-100 text-emerald-800",
-          title: `Mobil Selesai • ${x.type || "-"} (${x.plate || "-"})`,
-          meta: `Pengguna: ${x.user || "-"} • Keluar: ${x.outAt || "-"} • Kembali: ${x.inAt || "-"}`,
-          photos: []
-        });
-      });
-
-      dataMap.inv.forEach((x) => {
-        const dt = getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: Number(x.issueCount || 0) === 0 ? "LENGKAP" : `${x.issueCount} TEMUAN`,
-          badgeCls: Number(x.issueCount || 0) === 0 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900",
-          title: `Inventaris Pos • ${x.nama || "-"}`,
-          meta: `${x.clientTimestamp || "-"}`,
-          photos: []
-        });
-      });
-
-      dataMap.ho.forEach((x) => {
-        const dt = getLogDate(x);
-        if (toMonthKey(dt) !== selectedMonth) return;
-        feed.push({
-          t: dt.getTime(), date: dt, badge: "APEL", badgeCls: "bg-blue-100 text-blue-800",
-          title: `Serah Terima ${x.fromShift || ""} → ${x.toShift || ""}`,
-          meta: `${x.senderName || "-"} → ${x.receiverName || "-"} • ${x.clientTimestamp || "-"}`,
-          photos: [{ label: "Lihat Foto", title: `Apel ${x.fromShift || ""} → ${x.toShift || ""}`, urls: getPhotoCandidates(x, false) }]
-        });
-      });
-
+      dataMap.pos.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Titik Pos &bull; ${x.spot || "-"}`, meta: `${x.clientTimestamp || ""} &bull; ${Number(x.issueCount || 0) === 0 ? "AMAN" : `${x.issueCount} TEMUAN`}`, photo: p }); });
+      dataMap.pkg.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Paket ${x.status || "DITERIMA"} &bull; ${x.courier || "-"}`, meta: `Penerima: ${x.recipient || "-"}${x.handoverReceiver ? ` (Diserahkan ke ${x.handoverReceiver} oleh ${x.handoverByName || "-"})` : ""}`, photo: p }); });
+      dataMap.guest.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Tamu ${x.status || "MASUK"} &bull; ${x.name || "-"}`, meta: `Bertemu: ${x.meetWith || "-"} &bull; ${x.checkInAt || ""}` }); });
+      dataMap.inv.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Inventaris Pos &bull; ${x.nama || "-"}`, meta: `${x.clientTimestamp || ""} &bull; ${x.issueCount || 0} temuan` }); });
+      dataMap.veh.forEach((x) => { feed.push({ t: x.createdAtMs || 0, title: `Mobil ${x.status || "KELUAR"} &bull; ${x.plate || "-"}`, meta: `${x.type || "-"} &bull; ${x.user || "-"}` }); });
+      dataMap.ho.forEach((x) => { const p = getPhotoCandidates(x); feed.push({ t: x.createdAtMs || 0, title: `Apel ${x.fromShift || ""} &rarr; ${x.toShift || ""}`, meta: `${x.senderName || ""} &rarr; ${x.receiverName || ""}`, photo: p }); });
       feed.sort((a, b) => b.t - a.t);
 
-      const groups = new Map();
-      feed.forEach((f) => {
-        const dk = toDateKey(f.date);
-        if (!groups.has(dk)) groups.set(dk, { date: f.date, rows: [] });
-        groups.get(dk).rows.push(f);
-      });
+      box.innerHTML = warnHtml + pendingHtml + (feed.length ? feed.slice(0, 25).map((f) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1">
+          <div class="font-bold text-slate-900">${escapeHtml(f.title)}</div>
+          <div class="text-[10px] text-slate-500">${escapeHtml(f.meta)}</div>
+          ${f.photo?.urls?.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: f.title, urls: f.photo.urls, driveUrl: f.photo.driveUrl }))}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
+        </div>
+      `).join("") : `<p class="text-[11px] text-slate-400">Belum ada riwayat laporan security.</p>`);
 
-      const accordionHtml = groups.size
-        ? Array.from(groups.keys()).sort((a, b) => b.localeCompare(a)).map((dk) => {
-            const g = groups.get(dk);
-            const isOpen = expandedRepDays.has(`sec_${dk}`);
-            return `
-              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                <button type="button" data-toggle-rep-day="sec_${dk}" class="w-full text-left flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
-                    <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">${g.rows.length} Aktivitas</span>
-                  </div>
-                  <span class="text-[11px] font-semibold text-[#E30613] shrink-0">${isOpen ? "Tutup ▲" : "Buka ▼"}</span>
-                </button>
-                ${isOpen ? `
-                  <div class="border-t border-slate-200 pt-2 space-y-2">
-                    ${g.rows.map((f) => `
-                      <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="font-bold text-slate-900">${escapeHtml(f.title)}</span>
-                          <span class="px-2 py-0.5 rounded text-[9px] font-bold shrink-0 ${f.badgeCls}">${escapeHtml(f.badge)}</span>
-                        </div>
-                        <div class="text-[10px] text-slate-500">${escapeHtml(f.meta)}</div>
-                        <div class="flex gap-1.5 flex-wrap pt-0.5">
-                          ${(f.photos || []).filter((p) => p.urls?.length).map((p) => `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: p.title, urls: p.urls }))}" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-bold">${escapeHtml(p.label)}</button>`).join("")}
-                        </div>
-                      </div>
-                    `).join("")}
-                  </div>
-                ` : ""}
-              </div>
-            `;
-          }).join("")
-        : `<p class="text-[11px] text-slate-400">Belum ada riwayat laporan security selesai pada bulan ini.</p>`;
-
-      box.innerHTML = warnHtml + pendingHtml + accordionHtml;
-      bindRepAccordionButtons(box);
       bindPhotoButtons(box);
 
       box.querySelectorAll("[data-open-pkg]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const pkg = dataMap.pkg.find((p) => p.id === btn.dataset.openPkg);
           if (!pkg) return;
-          pendingPkgHandover = pkg;
-          document.getElementById("pkg-handover-info").innerHTML = `
-            <div><b>Jenis / Kurir:</b> ${escapeHtml(pkg.type || "Paket")} • ${escapeHtml(pkg.courier || "-")}</div>
-            <div><b>Tujuan Awal:</b> ${escapeHtml(pkg.recipient || "-")}</div>
-            <div><b>Diterima Oleh:</b> ${escapeHtml(pkg.receivedByName || pkg.nama || "-")}</div>
-            <div><b>Tanggal &amp; Jam Terima:</b> ${escapeHtml(pkg.receivedAt || "-")}</div>
-            ${pkg.notes ? `<div><b>Catatan:</b> ${escapeHtml(pkg.notes)}</div>` : ""}
-          `;
+          pendingPkgHandoverId = pkg.id;
+          document.getElementById("pkg-handover-info").textContent = `${pkg.type || "Paket"} &bull; ${pkg.courier || "-"} (Tujuan: ${pkg.recipient || "-"})`;
           document.getElementById("pkg-receiver-name").value = "";
           document.getElementById("modal-handover-pkg").classList.remove("hidden");
         });
@@ -1369,38 +1423,16 @@
 
       box.querySelectorAll("[data-close-guest]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const now = new Date();
-          await updateDoc(doc(db, "security_guests", btn.dataset.closeGuest), {
-            status: "KELUAR",
-            checkOutAt: now.toLocaleString("id-ID", { hour12: false }),
-            checkOutByName: currentProfile.nama || "-",
-            completedAtMs: now.getTime()
-          });
-          showSuccessModal("TAMU KELUAR", "Jam keluar tamu berhasil dicatat dan digabung ke riwayat harian.", true);
+          await updateDoc(doc(db, "security_guests", btn.dataset.closeGuest), { status: "KELUAR", checkOutAt: new Date().toLocaleString("id-ID", { hour12: false }) });
+          showSuccessModal("TAMU KELUAR", "Jam keluar tamu berhasil dicatat.", true);
           loadReportHistory();
         });
       });
 
       box.querySelectorAll("[data-close-veh]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const now = new Date();
-          await updateDoc(doc(db, "security_vehicles", btn.dataset.closeVeh), {
-            status: "MASUK",
-            inAt: now.toLocaleString("id-ID", { hour12: false }),
-            inByName: currentProfile.nama || "-",
-            completedAtMs: now.getTime()
-          });
-          showSuccessModal("KENDARAAN KEMBALI", "Jam masuk kendaraan berhasil dicatat dan digabung ke riwayat harian.", true);
-          loadReportHistory();
-        });
-      });
-    }
-
-    function bindRepAccordionButtons(container) {
-      container.querySelectorAll("[data-toggle-rep-day]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.dataset.toggleRepDay;
-          if (expandedRepDays.has(key)) expandedRepDays.delete(key); else expandedRepDays.add(key);
+          await updateDoc(doc(db, "security_vehicles", btn.dataset.closeVeh), { status: "MASUK", inAt: new Date().toLocaleString("id-ID", { hour12: false }) });
+          showSuccessModal("KENDARAAN KEMBALI", "Jam masuk kendaraan berhasil dicatat.", true);
           loadReportHistory();
         });
       });
@@ -1411,7 +1443,7 @@
         btn.addEventListener("click", () => {
           try {
             const p = JSON.parse(btn.dataset.photoPayload);
-            openPhotoModal(p.title, p.urls);
+            openPhotoModal(p.title, p.urls, p.driveUrl);
           } catch {}
         });
       });
@@ -1419,26 +1451,20 @@
 
     document.getElementById("btn-close-photo-view").addEventListener("click", () => document.getElementById("modal-photo-view").classList.add("hidden"));
     document.getElementById("btn-cancel-pkg-handover").addEventListener("click", () => {
-      pendingPkgHandover = null; pendingPkgHandoverReceiver = "";
+      pendingPkgHandoverId = null; pendingPkgHandoverReceiver = "";
       document.getElementById("modal-handover-pkg").classList.add("hidden");
     });
 
     document.getElementById("btn-confirm-pkg-handover").addEventListener("click", async () => {
       const receiver = document.getElementById("pkg-receiver-name").value.trim();
-      if (!receiver || !pendingPkgHandover) return;
+      if (!receiver || !pendingPkgHandoverId) return;
       pendingPkgHandoverReceiver = receiver;
       document.getElementById("modal-handover-pkg").classList.add("hidden");
       await hideAllSubPanels();
-      configureReportFormByRole(true);
+      configureReportFormByRole();
       document.getElementById("report-panel").classList.remove("hidden");
-      document.getElementById("pkg-handover-active-summary").innerHTML = `
-        <div><b>Paket:</b> ${escapeHtml(pendingPkgHandover.type || "Paket")} • ${escapeHtml(pendingPkgHandover.courier || "-")}</div>
-        <div><b>Tujuan Awal:</b> ${escapeHtml(pendingPkgHandover.recipient || "-")}</div>
-        <div><b>Diterima Saat Awal:</b> ${escapeHtml(pendingPkgHandover.receivedAt || "-")} (${escapeHtml(pendingPkgHandover.receivedByName || pendingPkgHandover.nama || "-")})</div>
-        <div><b>Diserahkan Kepada:</b> ${escapeHtml(receiver)}</div>
-      `;
-      switchSecuritySubTab("paket_handover");
-      setBanner("rep-banner", "info", `Foto bukti serah terima paket untuk ${receiver}.`);
+      switchSecuritySubTab("paket");
+      setBanner("rep-banner", "info", `Arahkan kamera live ke bukti serah terima paket untuk ${receiver}, lalu klik Tinjau & Kirim.`);
       await startCamera("report", repFacingMode);
     });
 
@@ -1448,20 +1474,8 @@
       document.getElementById("confirm-photo-preview").src = draft.photoDataUrl;
       document.getElementById("confirm-sender").textContent = `${draft.nama} (NIK: ${draft.nik})`;
       document.getElementById("confirm-time").textContent = draft.timeStr;
-      document.getElementById("confirm-placement").textContent = `${currentAssignmentLabels.clientLabel} • ${currentAssignmentLabels.areaLabel}`;
+      document.getElementById("confirm-placement").textContent = `${currentAssignmentLabels.clientLabel} &bull; ${currentAssignmentLabels.areaLabel}`;
       document.getElementById("confirm-location").textContent = gpsState.locationLabel;
-      const extraBox = document.getElementById("confirm-extra-box");
-      if (draft.kind === "pkg_out" && draft.pkg) {
-        extraBox.innerHTML = `
-          <div><b>Paket:</b> ${escapeHtml(draft.pkg.type || "Paket")} • ${escapeHtml(draft.pkg.courier || "-")}</div>
-          <div><b>Diterima Awal:</b> ${escapeHtml(draft.pkg.receivedAt || "-")} (${escapeHtml(draft.pkg.receivedByName || draft.pkg.nama || "-")})</div>
-          <div><b>Penerima Akhir:</b> ${escapeHtml(draft.receiver)}</div>
-        `;
-        extraBox.classList.remove("hidden");
-      } else {
-        extraBox.classList.add("hidden");
-        extraBox.innerHTML = "";
-      }
       document.getElementById("modal-confirm-att").classList.remove("hidden");
     }
 
@@ -1481,14 +1495,13 @@
     document.getElementById("btn-submit-report").addEventListener("click", async () => {
       const sec = isSecurityRole();
       try {
-        if (sec && activeSecTab === "paket_handover" && pendingPkgHandover && pendingPkgHandoverReceiver) {
-          const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-          pendingDraft = { kind: "pkg_out", pkg: pendingPkgHandover, pkgId: pendingPkgHandover.id, receiver: pendingPkgHandoverReceiver, now, photoDataUrl, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
-          openConfirmModalUI("Ringkasan Serah Terima Paket", "SERAH", pendingDraft);
-          return;
-        }
         if (sec && activeSecTab === "paket") {
           const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
+          if (pendingPkgHandoverId && pendingPkgHandoverReceiver) {
+            pendingDraft = { kind: "pkg_out", pkgId: pendingPkgHandoverId, receiver: pendingPkgHandoverReceiver, now, photoDataUrl, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+            openConfirmModalUI("Ringkasan Serah Terima Paket", "SERAH", pendingDraft);
+            return;
+          }
           const courier = document.getElementById("pkg-courier").value.trim(), recipient = document.getElementById("pkg-recipient").value.trim();
           if (!courier || !recipient) { setBanner("rep-banner", "warn", "Wajib isi ekspedisi dan penerima paket."); return; }
           pendingDraft = { kind: "pkg_in", now, photoDataUrl, type: document.getElementById("pkg-type").value, courier, recipient, notes: document.getElementById("pkg-notes").value.trim() || null, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
@@ -1538,7 +1551,7 @@
         } else if (d.kind === "pkg_in") {
           const up = await uploadPhotoToDrive("Paket_Security", d.photoDataUrl, `PKT_${Date.now()}.jpg`);
           await addDoc(collection(db, "security_packages"), {
-            createdByUid: currentUser.uid, receivedByName: d.nama, areaId: currentProfile.areaId || "", areaName: currentAssignmentLabels.areaLabel,
+            createdByUid: currentUser.uid, areaId: currentProfile.areaId || "", areaName: currentAssignmentLabels.areaLabel,
             type: d.type, courier: d.courier, recipient: d.recipient, notes: d.notes,
             status: "DITERIMA", receivedAt: d.timeStr, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
             createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
@@ -1549,11 +1562,10 @@
           const up = await uploadPhotoToDrive("Paket_Security", d.photoDataUrl, `PKT_OUT_${Date.now()}.jpg`);
           await updateDoc(doc(db, "security_packages", d.pkgId), {
             status: "DISERAHKAN", handoverReceiver: d.receiver, handoverByUid: currentUser.uid, handoverByName: d.nama,
-            handoverAt: d.timeStr, completedAtMs: d.now.getTime(),
-            handoverPhotoFileId: up.fileId || null, handoverPhotoUrl: up.thumbUrl || up.viewUrl || null
+            handoverAt: d.timeStr, handoverPhotoFileId: up.fileId || null, handoverPhotoUrl: up.thumbUrl || up.viewUrl || null
           });
-          pendingPkgHandover = null; pendingPkgHandoverReceiver = "";
-          badge = "PAKET DISERAHKAN"; msg = `Serah terima paket kepada ${d.receiver} berhasil disimpan dan digabung ke riwayat harian.`; openSec = true;
+          pendingPkgHandoverId = null; pendingPkgHandoverReceiver = "";
+          badge = "PAKET DISERAHKAN"; msg = `Serah terima paket kepada ${d.receiver} berhasil disimpan.`; openSec = true;
         } else if (d.kind === "handover") {
           const up = await uploadPhotoToDrive("Apel_Security", d.photoDataUrl, `APEL_${Date.now()}.jpg`);
           await addDoc(collection(db, "security_shift_handovers"), {
@@ -1594,7 +1606,7 @@
     document.getElementById("btn-success-history").addEventListener("click", async (e) => {
       const openSec = e.currentTarget.dataset.openSec === "1";
       document.getElementById("modal-success-att").classList.add("hidden");
-      await hideAllSubPanels(); configureReportFormByRole(); initPeriodDropdown(); initReportMonthDropdown();
+      await hideAllSubPanels(); configureReportFormByRole(); initPeriodDropdown();
       document.getElementById("history-panel").classList.remove("hidden");
       await Promise.all([loadAttendanceHistory(), loadReportHistory()]);
       if (openSec) document.getElementById("hist-tab-rep").click();
@@ -1639,7 +1651,7 @@
         btnIn.disabled = true; btnOut.disabled = true;
         btnIn.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
         btnOut.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
-        document.getElementById("overtime-summary-text").textContent = `Masuk ${formatShortTime(getLogDate(attendanceShiftState.dayPair.inDoc))} • Pulang ${formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc))}.`;
+        document.getElementById("overtime-summary-text").textContent = `Masuk ${formatShortTime(getLogDate(attendanceShiftState.dayPair.inDoc))} &bull; Pulang ${formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc))}.`;
         otBox.classList.remove("hidden");
         selectedOvertimeType = attendanceShiftState.openOtInDoc && !attendanceShiftState.dayPair.otOutDoc ? "OT_OUT" : "OT_IN";
         syncOvertimeButtons(); submitBtn.textContent = "Pilih Absensi Lembur di Atas"; submitBtn.disabled = true; return;
@@ -1647,7 +1659,7 @@
       otBox.classList.add("hidden"); btnIn.disabled = false; btnOut.disabled = false; submitBtn.textContent = "Kirim Absensi";
       selectedAttType = attendanceShiftState.hasOpenIn ? "OUT" : "IN"; syncNormalAttButtons();
     }
-    function syncNormalAttButtons() { document.querySelectorAll(".att-type-btn").forEach((b) => { if (!b.disabled) b.className = b.dataset.type === selectedAttType ? "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white" : "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200"; }); }
+    function syncNormalAttButtons() { document.querySelectorAll(".att-type-btn").forEach((b) => { if (!b.disabled) b.className = b.dataset.type === selectedAttType ? "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white shadow-sm" : "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200"; }); }
     function syncOvertimeButtons() { document.querySelectorAll(".ot-type-btn").forEach((b) => { b.className = b.dataset.ot === selectedOvertimeType ? "ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white" : "ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300"; }); }
 
     function syncPeriodButtonLabel(selectedKey) {
@@ -1699,27 +1711,27 @@
                   ${approvalBadgeHtml(overallStatus)}
                   ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur</span>` : ""}
                 </div>
-                <div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> • Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div>
+                <div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> &bull; Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div>
               </div>
-              <span class="text-[11px] font-semibold text-[#E30613] shrink-0">${isOpen ? "Tutup ▲" : "Detail ▼"}</span>
+              <span class="text-[11px] font-semibold text-[#E30613] shrink-0">${isOpen ? "Tutup &#9650;" : "Detail &#9660;"}</span>
             </button>
 
             ${isOpen ? `
               <div class="border-t border-slate-200 pt-2 space-y-2">
                 ${sorted.map((l) => {
-                  const urls = getPhotoCandidates(l, false);
+                  const p = getPhotoCandidates(l);
                   const typeLabel = formatAttTypeLabel(l.type);
                   return `
                     <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-900">${escapeHtml(typeLabel)} • ${formatShortTime(getLogDate(l))}</span>
+                        <span class="font-bold text-slate-900">${escapeHtml(typeLabel)} &bull; ${formatShortTime(getLogDate(l))}</span>
                         ${approvalBadgeHtml(l.approvalStatus)}
                       </div>
-                      <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}</div>
+                      <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} &bull; Zona: ${escapeHtml(l.zone || "-")}</div>
                       <div class="text-[10px] text-slate-500">Lokasi: ${escapeHtml(l.locationLabel || "-")}</div>
                       ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Lembur: ${escapeHtml(l.overtimeNote)}</div>` : ""}
                       ${l.outOfRadiusReason ? `<div class="text-[10px] text-amber-800">Alasan luar radius: ${escapeHtml(l.outOfRadiusReason)}</div>` : ""}
-                      ${urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Absensi ${typeLabel} • ${formatShortDate(g.date)}`, urls }))}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
+                      ${p.urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Absensi ${typeLabel} &bull; ${formatShortDate(g.date)}`, urls: p.urls, driveUrl: p.driveUrl }))}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
                     </div>
                   `;
                 }).join("")}
@@ -1748,31 +1760,14 @@
     }
 
     document.getElementById("btn-open-attendance").addEventListener("click", async () => { await hideAllSubPanels(); document.getElementById("attendance-panel").classList.remove("hidden"); document.getElementById("security-checkpoint-box").classList.toggle("hidden", !isSecurityRole()); refreshGps(); await fetchAndEvaluateAttendanceState(); await startCamera("attendance", "user"); });
-    document.getElementById("btn-open-report").addEventListener("click", async () => { await hideAllSubPanels(); pendingPkgHandover = null; pendingPkgHandoverReceiver = ""; configureReportFormByRole(); document.getElementById("report-panel").classList.remove("hidden"); repFacingMode = "environment"; refreshGps(); await startCamera("report", repFacingMode); });
-    document.getElementById("btn-open-history").addEventListener("click", async () => { await hideAllSubPanels(); configureReportFormByRole(); initPeriodDropdown(); initReportMonthDropdown(); document.getElementById("history-panel").classList.remove("hidden"); await Promise.all([loadAttendanceHistory(), loadReportHistory()]); });
+    document.getElementById("btn-open-report").addEventListener("click", async () => { await hideAllSubPanels(); configureReportFormByRole(); document.getElementById("report-panel").classList.remove("hidden"); repFacingMode = "environment"; refreshGps(); await startCamera("report", repFacingMode); });
+    document.getElementById("btn-open-history").addEventListener("click", async () => { await hideAllSubPanels(); configureReportFormByRole(); initPeriodDropdown(); document.getElementById("history-panel").classList.remove("hidden"); await Promise.all([loadAttendanceHistory(), loadReportHistory()]); });
     document.getElementById("att-period-btn").addEventListener("click", () => document.getElementById("att-period-menu").classList.toggle("hidden"));
     document.getElementById("att-period-menu").addEventListener("click", (e) => { const opt = e.target.closest(".att-period-option"); if (!opt) return; document.getElementById("att-period-select").value = opt.dataset.period; document.getElementById("att-period-menu").classList.add("hidden"); syncPeriodButtonLabel(opt.dataset.period); renderAttendanceHistory(); });
-    document.getElementById("rep-month-select").addEventListener("change", () => loadReportHistory());
     ["btn-close-attendance", "btn-close-report", "btn-close-history"].forEach((id) => document.getElementById(id).addEventListener("click", hideAllSubPanels));
     document.getElementById("btn-refresh-history").addEventListener("click", () => { loadAttendanceHistory(); loadReportHistory(); });
-    document.getElementById("hist-tab-att").addEventListener("click", () => {
-      document.getElementById("att-history").classList.remove("hidden");
-      document.getElementById("att-period-bar").classList.remove("hidden");
-      document.getElementById("rep-history").classList.add("hidden");
-      document.getElementById("rep-month-bar").classList.add("hidden");
-      document.getElementById("hist-subtitle").textContent = "Cut-off CPM tgl 15 • Default periode berjalan.";
-      document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
-      document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
-    });
-    document.getElementById("hist-tab-rep").addEventListener("click", () => {
-      document.getElementById("rep-history").classList.remove("hidden");
-      document.getElementById("rep-month-bar").classList.remove("hidden");
-      document.getElementById("att-history").classList.add("hidden");
-      document.getElementById("att-period-bar").classList.add("hidden");
-      document.getElementById("hist-subtitle").textContent = "Acuan bulan kalender (tgl 1–30/31) • 3 bulan terakhir.";
-      document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
-      document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
-    });
+    document.getElementById("hist-tab-att").addEventListener("click", () => { document.getElementById("att-history").classList.remove("hidden"); document.getElementById("att-period-bar").classList.remove("hidden"); document.getElementById("rep-history").classList.add("hidden"); document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm"; document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600"; });
+    document.getElementById("hist-tab-rep").addEventListener("click", () => { document.getElementById("rep-history").classList.remove("hidden"); document.getElementById("att-history").classList.add("hidden"); document.getElementById("att-period-bar").classList.add("hidden"); document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm"; document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600"; });
     document.getElementById("btn-toggle-overtime").addEventListener("click", () => { isOvertimeMode = true; document.getElementById("overtime-form").classList.remove("hidden"); document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED"; });
     document.querySelectorAll(".ot-type-btn").forEach((b) => b.addEventListener("click", () => { selectedOvertimeType = b.dataset.ot; syncOvertimeButtons(); }));
     document.querySelectorAll(".att-type-btn").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { selectedAttType = b.dataset.type; syncNormalAttButtons(); } }));
@@ -1800,7 +1795,7 @@
       if (currentProfile.mustChangePin === true) { showView("view-change-pass"); return; }
       currentAssignmentLabels = await loadAssignmentLabel(currentProfile);
       document.getElementById("dash-nama").textContent = currentProfile.nama || "-";
-      document.getElementById("dash-meta").textContent = `${currentProfile.nik ? `NIK: ${currentProfile.nik} • ` : ""}${String(currentProfile.role).toUpperCase()}`;
+      document.getElementById("dash-meta").textContent = `${currentProfile.nik ? `NIK: ${currentProfile.nik} &bull; ` : ""}${String(currentProfile.role).toUpperCase()}`;
       document.getElementById("dash-client").textContent = currentAssignmentLabels.clientLabel;
       document.getElementById("dash-area").textContent = currentAssignmentLabels.areaLabel;
       configureReportFormByRole();
