@@ -37,9 +37,11 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(90deg, #fefce8 0%, #fef08a 42%, #fde047 72%, #f59e0b 100%);
-      border-bottom: 2px solid #E30613;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
     .cpm-shell {
       width: 100%;
@@ -160,13 +162,13 @@
         <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-11 h-11 sm:w-12 sm:h-12 object-contain shrink-0 self-center" />
         <div class="min-w-0 flex-1 leading-snug">
           <h2 id="dash-nama" class="text-[14px] sm:text-[16px] font-bold text-slate-900 break-words leading-tight">-</h2>
-          <p id="dash-meta" class="text-[10.5px] sm:text-[11px] font-semibold text-slate-800 break-words leading-tight mt-0.5">-</p>
-          <p class="text-[10px] sm:text-[11px] font-semibold text-slate-900 break-words leading-tight mt-0.5">
+          <p id="dash-meta" class="text-[10.5px] sm:text-[11px] font-medium text-slate-600 break-words leading-tight mt-0.5">-</p>
+          <p class="text-[10px] sm:text-[11px] font-medium text-slate-700 break-words leading-tight mt-0.5">
             <span id="dash-client">-</span> • <span id="dash-area">-</span>
           </p>
         </div>
       </div>
-      <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-[#8f040d] hover:bg-[#6e030a] text-white text-xs font-bold shrink-0 self-center shadow-sm transition">
+      <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold shrink-0 self-center transition">
         Keluar
       </button>
     </header>
@@ -537,7 +539,7 @@
     <div class="w-full max-w-sm bg-white rounded-2xl overflow-hidden shadow-xl">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
         <span id="photo-view-title" class="text-xs font-bold truncate">Bukti Foto</span>
-        <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-stone-900 text-[11px] font-bold shrink-0">Tutup</button>
+        <button type="button" id="btn-close-photo-view" class="px-2.5 py-1 rounded bg-stone-200 text-slate-900 text-[11px] font-bold shrink-0">Tutup</button>
       </div>
       <div class="p-3 bg-slate-100 space-y-2">
         <img id="photo-view-img" alt="Bukti Foto" class="w-full aspect-[3/4] object-cover rounded-xl bg-slate-900" />
