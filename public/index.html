@@ -992,32 +992,37 @@
     }
 
     async function resolveLocationInfo(lat, lng) {
-      const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-      const fallbackLine1 = currentAssignmentLabels.areaLabel || "Area CPM";
-      const fallbackLine2 = `(${coordStr})`;
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 4500);
-        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`;
-        const res = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (!res.ok) {
-          return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
-        }
-        const json = await res.json();
-        const addr = json.address || {};
-        const place = addr.amenity || addr.building || addr.shop || currentAssignmentLabels.areaLabel || "";
-        const road = addr.road || "";
-        const cityRegency = addr.city || addr.county || addr.regency || addr.municipality || addr.state || "";
+  const coordStr = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  const fallbackLine1 = "Lokasi Terdeteksi GPS";
+  const fallbackLine2 = `(${coordStr})`;
 
-        const parts = [place, road, cityRegency].filter((v, i, arr) => v && arr.indexOf(v) === i);
-        const line1 = parts.length ? parts.join(", ") : fallbackLine1;
-        const line2 = `(${coordStr})`;
-        return { line1, line2, full: `${line1} ${line2}` };
-      } catch {
-        return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
-      }
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
     }
+
+    const json = await res.json();
+    const addr = json.address || {};
+    const place = addr.amenity || addr.building || addr.shop || addr.tourism || addr.leisure || "";
+    const road = addr.road || addr.pedestrian || addr.neighbourhood || "";
+    const subDistrict = addr.suburb || addr.village || addr.city_district || "";
+    const cityRegency = addr.city || addr.county || addr.regency || addr.municipality || addr.state || "";
+
+    const parts = [place, road, subDistrict, cityRegency].filter((v, i, arr) => v && arr.indexOf(v) === i);
+    const line1 = parts.length ? parts.slice(0, 3).join(", ") : fallbackLine1;
+    const line2 = `(${coordStr})`;
+
+    return { line1, line2, full: `${line1} ${line2}` };
+  } catch {
+    return { line1: fallbackLine1, line2: fallbackLine2, full: `${fallbackLine1} ${fallbackLine2}` };
+  }
+}
 
     function refreshGps() {
       const gpsText = document.getElementById("att-gps-text");
