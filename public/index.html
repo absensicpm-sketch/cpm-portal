@@ -13,6 +13,14 @@
     .zone-yellow { background-color: #fefce8; border-color: #fde047; color: #713f12; }
     .zone-red { background-color: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
     .zone-neutral { background-color: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    .menu-shadow { box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.22); }
+    .zone-green { background-color: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .zone-yellow { background-color: #fefce8; border-color: #fde047; color: #713f12; }
+    .zone-red { background-color: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
+    .zone-neutral { background-color: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    .cpm-header-grad {
+      background: linear-gradient(90deg, #ff6b6b 0%, #e30613 52%, #8f040d 100%);
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen">
@@ -23,36 +31,53 @@
     </div>
   </div>
 
-  <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-xl overflow-hidden">
-      <div class="bg-[#E30613] p-5 text-white space-y-3">
-        <div class="flex flex-col items-center text-center gap-2">
-          <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-14 h-14 object-contain" />
-          <h1 class="text-lg font-bold tracking-wide">CPM CONTROL SYSTEM</h1>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5 bg-black/20 p-1 rounded-lg">
-          <button type="button" id="tab-staff" class="py-2 rounded-md text-xs font-semibold bg-white text-[#E30613] shadow-sm transition">Pegawai (NIK)</button>
-          <button type="button" id="tab-admin" class="py-2 rounded-md text-xs font-semibold text-white/85 hover:text-white transition">Admin / Google</button>
-        </div>
+  <div id="view-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50">
+    <div class="w-full max-w-sm space-y-3">
+      <div class="flex flex-col items-center text-center gap-2 pt-1">
+        <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-24 h-24 object-contain" />
+        <h1 class="text-lg font-extrabold tracking-wide text-slate-900">CPM CONTROL SYSTEM</h1>
       </div>
-      <div class="p-5 space-y-3">
-        <div id="login-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs"></div>
+
+      <div class="bg-[#E30613] rounded-2xl shadow-xl p-5 text-white space-y-4">
+        <div class="text-center text-xs font-extrabold tracking-wider uppercase">PORTAL MASUK SISTEM</div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-[#99040d] p-1 rounded-xl">
+          <button type="button" id="tab-staff" class="py-2 rounded-lg text-xs font-bold bg-white text-[#E30613] shadow-sm transition">Staf (NIK)</button>
+          <button type="button" id="tab-admin" class="py-2 rounded-lg text-xs font-semibold text-white/90 hover:text-white transition">Admin / Manager</button>
+        </div>
+
+        <div id="login-error" class="hidden p-2.5 rounded-lg bg-red-950/60 border border-red-200/40 text-red-100 text-xs"></div>
+
         <form id="form-login" class="space-y-3">
-          <input id="login-nik" type="text" required placeholder="NIK" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-          <input id="login-pass" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-          <button type="submit" id="btn-login" class="w-full bg-[#E30613] hover:bg-[#b80510] text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
+          <div class="space-y-1">
+            <label for="login-nik" class="block text-[11px] font-semibold text-white/95">NIK</label>
+            <input id="login-nik" type="text" required placeholder="NIK" class="w-full px-3 py-2.5 rounded-lg border border-red-200/40 bg-slate-100 text-slate-900 text-xs font-medium focus:outline-none focus:bg-white" />
+          </div>
+          <div class="space-y-1">
+            <label for="login-pass" class="block text-[11px] font-semibold text-white/95">Password / PIN</label>
+            <input id="login-pass" type="password" required placeholder="Password / PIN" class="w-full px-3 py-2.5 rounded-lg border border-red-200/40 bg-white text-slate-900 text-xs font-medium focus:outline-none" />
+          </div>
+          <button type="submit" id="btn-login" class="w-full bg-[#6b0309] hover:bg-[#520207] text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 transition">
             <span id="btn-login-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             <span id="btn-login-text">Masuk Aplikasi</span>
           </button>
         </form>
-        <div id="panel-google-login" class="hidden space-y-2">
-          <button type="button" id="btn-google-login" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2">
-            <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+
+        <div id="panel-google-login" class="hidden space-y-3 pt-1">
+          <p class="text-center text-[11px] leading-relaxed text-white/95">
+            Khusus Admin, HRD, SPV/Manager, Finance, dan Dirut menggunakan akun Google yang terdaftar.
+          </p>
+          <button type="button" id="btn-google-login" class="w-full bg-white hover:bg-slate-100 text-slate-900 font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-2 shadow-sm transition">
+            <span id="btn-google-spinner" class="hidden w-4 h-4 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></span>
             <span id="btn-google-text">Masuk dengan Google</span>
           </button>
         </div>
       </div>
+
+      <p class="text-center text-[10px] tracking-wide text-slate-400">© 2026 CPM MANAGEMENT SYSTEM</p>
     </div>
+  </div>
+  </div>
   </div>
 
   <div id="view-change-pass" class="hidden min-h-screen flex items-center justify-center p-4">
@@ -67,16 +92,18 @@
   </div>
 
   <div id="view-dashboard" class="hidden max-w-md mx-auto min-h-screen bg-white shadow-xl p-4 space-y-4">
-    <div class="flex items-start justify-between gap-2 bg-rose-50/70 border border-rose-100 rounded-2xl p-3">
-      <div class="flex items-start gap-2.5 min-w-0">
-        <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-10 h-10 object-contain shrink-0 mt-0.5" />
-        <div class="min-w-0">
-          <h2 id="dash-nama" class="text-base font-bold text-slate-900 truncate">-</h2>
-          <p id="dash-meta" class="text-[11px] text-slate-600">-</p>
-          <p class="text-[11px] text-slate-600 mt-0.5"><span id="dash-client">-</span> • <span id="dash-area">-</span></p>
+    <div class="flex items-center justify-between gap-2.5 cpm-header-grad border border-red-900/20 rounded-2xl p-3 text-white shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+        <div class="w-12 h-12 rounded-xl bg-white/95 flex items-center justify-center shrink-0 shadow-sm">
+          <img src="./Logo%20CPM%20Transparan.png" alt="Logo CPM" class="w-10 h-10 object-contain" />
+        </div>
+        <div class="min-w-0 flex-1 leading-snug">
+          <h2 id="dash-nama" class="text-[15px] font-bold text-white truncate">-</h2>
+          <p id="dash-meta" class="text-[10.5px] text-white/90 truncate">-</p>
+          <p class="text-[10px] text-white/90 truncate mt-0.5"><span id="dash-client">-</span> • <span id="dash-area">-</span></p>
         </div>
       </div>
-      <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200 shrink-0">Keluar</button>
+      <button type="button" id="btn-logout" class="px-3 py-1.5 rounded-lg bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shrink-0 self-center shadow-sm transition">Keluar</button>
     </div>
 
     <div class="grid grid-cols-3 gap-2">
