@@ -147,8 +147,84 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    let staffRows = [];
+    let yellowRows = [];
 
+function canApprove(div) {
+  const r = getRole();
+  if (r === "ops_cleaning") return div === "cleaning";
+  if (r === "ops_security") return div === "security";
+  return false;
+}
+
+function renderYellow() {
+  const tbody = document.getElementById("yellow-queue-body");
+  const filterDiv = document.getElementById("filter-yellow-division")?.value || "all";
+  const filterDate = document.getElementById("filter-yellow-date")?.value || "";
+
+  const countByUid = {};
+  yellowRows.forEach((x) => {
+    const key = x.uid || x.nik || x.nama || "unknown";
+    countByUid[key] = (countByUid[key] || 0) + 1;
+  });
+
+  const rows = yellowRows.filter((x) => {
+    const div = String(x.role || x.divisi || "").toLowerCase();
+    if (filterDiv !== "all" && div !== filterDiv) return false;
+    if (filterDate) {
+      const d = x.createdAt?.toDate ? x.createdAt.toDate() : (x.createdAtMs ? new Date(Number(x.createdAtMs)) : null);
+      if (!d) return false;
+      const dk = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      if (dk !== filterDate) return false;
+    }
+    return true;
+  });
+
+  tbody.innerHTML = rows.map((x) => {
+    const div = String(x.role || x.divisi || "-").toLowerCase();
+    const key = x.uid || x.nik || x.nama || "unknown";
+    const freq = countByUid[key] || 1;
+    const status = String(x.approvalStatus || "PENDING").toUpperCase();
+    const allowed = canApprove(div) && status === "PENDING";
+    const freqBadge = freq >= 3
+      ? `<span class="badge-warn">Pengawasan Khusus (${freq}x)</span>`
+      : `${freq}x`;
+
+    return `<tr>
+      <td>${x.clientTimestamp || "-"}</td>
+      <td><strong>${x.nik || "-"}</strong> - ${x.nama || "-"}</td>
+      <td>${div} / ${x.areaName || "-"}</td>
+      <td>${x.outOfRadiusReason || "-"}</td>
+      <td>${freqBadge}</td>
+      <td>${status}</td>
+      <td>${allowed
+        ? `<button data-id="${x.id}" data-dec="APPROVED" class="btn-dec-yellow">Setujui</button> <button data-id="${x.id}" data-dec="REJECTED" class="btn-dec-yellow">Tolak</button>`
+        : "-"}</td>
+    </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll(".btn-dec-yellow").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      const dec = btn.dataset.dec;
+      const note = prompt(dec === "APPROVED" ? "Catatan persetujuan (opsional):" : "Alasan penolakan (wajib):");
+      if (dec === "REJECTED" && !note) return alert("Alasan penolakan wajib diisi.");
+      await updateDoc(doc(db, "attendance_logs", id), {
+        approvalStatus: dec,
+        approvalNote: note || "",
+        approvedByRole: getRole(),
+        approvedAt: serverTimestamp()
+      });
+      await loadYellowQueue();
+    });
+  });
+}
+
+async function loadYellowQueue() {
+  const snap = await getDocs(query(collection(db, "attendance_logs"), where("zone", "==", "YELLOW")));
+  yellowRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  yellowRows.sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
+  renderYellow();
+}
     function getRole() {
       return document.getElementById("demo-role")?.value || "admin_hq";
     }
@@ -231,6 +307,9 @@
         alert("Sudah login, tapi gagal baca users: " + err.message);
       }
     });
+    import {
+  getFirestore, collection, getDocs, query, where, doc, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   </script>
 </body>
 </html>
