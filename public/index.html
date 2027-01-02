@@ -80,6 +80,56 @@
       max-width: 320px;
       margin: 0 auto;
     }
+    .cpm-dd-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .cpm-dd-btn:hover {
+      border-color: #94a3b8;
+    }
+    .cpm-dd-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 0.25rem);
+      z-index: 40;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16);
+      padding: 0.375rem;
+      max-height: 15rem;
+      overflow-y: auto;
+    }
+    .cpm-dd-opt {
+      width: 100%;
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0f172a;
+      transition: background-color 0.15s ease;
+    }
+    .cpm-dd-opt:hover {
+      background-color: #f1f5f9;
+    }
+    .cpm-dd-opt.is-selected {
+      background-color: #fef2f2;
+      color: #E30613;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body class="min-h-dvh text-slate-800 overflow-x-clip">
@@ -113,12 +163,12 @@
         <form id="form-login" class="space-y-3.5">
           <div>
             <label class="block text-xs font-semibold text-white mb-1">NIK</label>
-            <input id="login-nik" type="text" required placeholder="Masukkan NIK (contoh: 9002)"
+            <input id="login-nik" type="text" required autocomplete="username" placeholder="Masukkan NIK (contoh: 9002)"
               class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-white mb-1">Password / PIN</label>
-            <input id="login-pass" type="password" required placeholder="Masukkan kata sandi (default: 123456)"
+            <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi (default: 123456)"
               class="w-full px-3.5 py-2.5 rounded-lg bg-white text-slate-900 placeholder:text-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC107]" />
           </div>
           <button type="submit" id="btn-login" class="w-full cpm-btn-yellow text-white font-bold py-2.5 rounded-lg text-sm shadow flex items-center justify-center gap-2">
@@ -203,19 +253,20 @@
           <button type="button" id="att-type-in" data-type="IN" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white">Masuk</button>
           <button type="button" id="att-type-out" data-type="OUT" class="att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">Pulang</button>
         </div>
-        <div id="overtime-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2">
+        <div id="overtime-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2.5">
           <p id="overtime-summary-text" class="text-[11px] text-indigo-950 font-medium"></p>
-          <button type="button" id="btn-toggle-overtime" class="w-full py-2 rounded-lg bg-indigo-700 text-white text-xs font-bold">Mode Lembur</button>
+          <button type="button" id="btn-toggle-overtime" class="w-full py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">Mode Lembur / Tukar Shift</button>
           <div id="overtime-form" class="hidden space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-mode-ov" data-shift-mode="OVERTIME" class="shift-mode-btn py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white">Lembur</button>
+              <button type="button" id="btn-mode-swap" data-shift-mode="SHIFT_SWAP" class="shift-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Tukar Shift</button>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-ot="OT_IN" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">Lembur Masuk</button>
               <button type="button" data-ot="OT_OUT" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Lembur Pulang</button>
             </div>
-            <input id="att-overtime-note" type="text" placeholder="Keterangan lembur (wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+            <input id="att-overtime-note" type="text" placeholder="Contoh: Perintah lembur dari atasan" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
-        </div>
-        <div id="security-checkpoint-box" class="hidden">
-          <input id="att-checkpoint" type="text" placeholder="Pos / Checkpoint (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
         </div>
         <div id="att-reason-box" class="hidden">
           <input id="att-reason" type="text" placeholder="Alasan di luar radius (wajib untuk Zona Kuning)" class="w-full px-3 py-2 rounded-lg border border-amber-300 text-xs" />
@@ -266,7 +317,7 @@
         <div id="standard-report-form" class="space-y-2.5">
           <div>
             <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Kategori</label>
-            <select id="rep-category" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs"></select>
+            <div id="dd-rep-category" class="relative"></div>
           </div>
           <div id="rep-subarea-box" class="hidden">
             <input id="rep-subarea" type="text" placeholder="Sub-area (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
@@ -288,10 +339,7 @@
 
         <div id="sec-panel-paket" class="hidden space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
           <h4 class="font-bold text-slate-900">Catat Paket Masuk</h4>
-          <select id="pkg-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-            <option value="Paket">Paket</option>
-            <option value="Dokumen">Dokumen</option>
-          </select>
+          <div id="dd-pkg-type" class="relative"></div>
           <input id="pkg-courier" type="text" placeholder="Ekspedisi / Kurir (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
           <input id="pkg-recipient" type="text" placeholder="Penerima / Divisi Tujuan (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
           <textarea id="pkg-notes" rows="2" placeholder="Catatan paket (opsional)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></textarea>
@@ -319,10 +367,7 @@
           <input id="veh-type" type="text" placeholder="Jenis Mobil (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
           <input id="veh-plate" type="text" placeholder="No. Polisi (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
           <input id="veh-user" type="text" placeholder="Nama Pengguna / Pengemudi (Wajib)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-          <select id="veh-owner" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-            <option value="Inventaris">Inventaris</option>
-            <option value="Staf Klien">Staf Klien</option>
-          </select>
+          <div id="dd-veh-owner" class="relative"></div>
           <button type="button" id="btn-save-veh" class="w-full py-2.5 rounded-lg bg-slate-900 text-white font-bold">Catat Kendaraan Keluar</button>
         </div>
 
@@ -331,11 +376,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Dari Shift</label>
-              <select id="handover-from-shift" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
-                <option value="Shift 1">Shift 1</option>
-                <option value="Shift 2">Shift 2</option>
-                <option value="Shift 3">Shift 3</option>
-              </select>
+              <div id="dd-ho-from" class="relative"></div>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Petugas Menyerahkan</label>
@@ -345,11 +386,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Ke Shift</label>
-              <select id="handover-to-shift" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
-                <option value="Shift 2">Shift 2</option>
-                <option value="Shift 3">Shift 3</option>
-                <option value="Shift 1">Shift 1</option>
-              </select>
+              <div id="dd-ho-to" class="relative"></div>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Petugas Menerima</label>
@@ -371,14 +408,10 @@
             <div id="roster-staff-results" class="space-y-1.5 text-xs"></div>
             <div class="border-t border-slate-200 pt-2.5 space-y-2">
               <div class="text-[11px] font-bold text-slate-800">Tambah Tenaga Pengganti Sementara (Luar Area / Non-CPM)</div>
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 <input id="temp-name" type="text" placeholder="Nama" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
                 <input id="temp-phone" type="text" placeholder="No. HP" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
-                <select id="temp-shift" class="px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs">
-                  <option value="Shift 1">Shift 1</option>
-                  <option value="Shift 2">Shift 2</option>
-                  <option value="Shift 3">Shift 3</option>
-                </select>
+                <div id="dd-temp-shift" class="relative"></div>
               </div>
               <button type="button" id="btn-add-temp-roster" class="w-full py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">Sematkan Pengganti ke Jadwal</button>
             </div>
@@ -437,7 +470,7 @@
             </button>
           </div>
           <div id="att-period-menu" class="hidden absolute right-0 left-14 z-30 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1"></div>
-          <select id="att-period-select" class="hidden"></select>
+          <input type="hidden" id="att-period-select" value="" />
         </div>
 
         <div id="rep-month-bar" class="hidden relative space-y-1.5">
@@ -452,7 +485,7 @@
             </button>
           </div>
           <div id="rep-month-menu" class="hidden absolute right-0 left-14 z-30 bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 space-y-1"></div>
-          <select id="rep-month-select" class="hidden"></select>
+          <input type="hidden" id="rep-month-select" value="" />
         </div>
 
         <div id="att-history" class="space-y-2 text-xs text-slate-600"></div>
@@ -465,15 +498,12 @@
         <form id="form-add-emp" class="space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <input id="emp-nik" type="text" required placeholder="NIK" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
-            <select id="emp-role" class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-              <option value="cleaning">Staf Cleaning</option>
-              <option value="security">Staf Security</option>
-            </select>
+            <div id="dd-emp-role" class="relative"></div>
           </div>
           <input id="emp-nama" type="text" required placeholder="Nama Lengkap" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
           <div class="grid grid-cols-2 gap-2">
-            <select id="emp-client" required class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"><option value="">Memuat client...</option></select>
-            <select id="emp-area" required class="px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"><option value="">Memuat area...</option></select>
+            <div id="dd-emp-client" class="relative"></div>
+            <div id="dd-emp-area" class="relative"></div>
           </div>
           <button type="submit" id="btn-add-emp" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 rounded-lg text-xs">Simpan Pegawai</button>
         </form>
@@ -572,6 +602,7 @@
     const GAS_UPLOAD_URL = "https://script.google.com/macros/s/AKfycbyogCHqwzIMZqLZ8nggWQyduCk52SQSiOTblFeaUZRhW06hYThz617ZZGjCzwDU6sK5/exec";
     const DEFAULT_RADIUS_METERS = 50;
     const YELLOW_MAX_METERS = 200;
+    const REGULAR_COOLDOWN_MS = 8 * 3600 * 1000;
     const INVENTORY_ITEMS = ["Senter", "HT", "Tongkat", "Sepatu Boot", "Jas Hujan", "Amano", "Garet", "Mirror", "Borgol"];
 
     const CLEANING_TEMPLATES = {
@@ -628,14 +659,29 @@
     let currentAssignmentLabels = { clientLabel: "-", areaLabel: "-" };
     let masterLoaded = false, isLoggingOut = false;
 
-    let selectedAttType = "IN", selectedOvertimeType = "OT_IN", isOvertimeMode = false;
-    let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null };
+    let selectedAttType = "IN", selectedOvertimeType = "OT_IN", selectedShiftMode = "OVERTIME", isOvertimeMode = false;
+    let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null, cooldownRemainingMs: 0 };
     let cachedAttendanceLogs = [];
     const expandedDays = new Set();
     const expandedRepDays = new Set();
 
     let repFacingMode = "environment", repQrScanner = null, checklistState = {}, activeSecTab = "pos";
     let pendingPkgHandover = null, pendingPkgHandoverReceiver = "";
+
+    const customDropdownControllers = new Map();
+    const formSelectValues = {
+      repCategory: "Toilet",
+      pkgType: "Paket",
+      vehOwner: "Inventaris",
+      hoFrom: "Shift 1",
+      hoTo: "Shift 2",
+      tempShift: "Shift 1",
+      empRole: "cleaning",
+      empClient: "",
+      empArea: ""
+    };
+    const invStatusValues = {};
+    INVENTORY_ITEMS.forEach((item) => { invStatusValues[item] = "Baik"; });
 
     let gpsState = {
       ok: false, lat: null, lng: null, accuracyMeters: null, distanceMeters: null,
@@ -664,6 +710,88 @@
       const map = { IN: "Masuk", OUT: "Pulang", OT_IN: "Lembur Masuk", OT_OUT: "Lembur Pulang" };
       return map[String(type || "").toUpperCase()] || (type || "-");
     };
+
+    function closeAllCustomDropdowns(exceptId = null) {
+      customDropdownControllers.forEach((ctrl, id) => {
+        if (id !== exceptId) ctrl.close();
+      });
+    }
+
+    function mountCustomDropdown({ containerId, options, value, placeholder = "Pilih...", onChange }) {
+      const container = document.getElementById(containerId);
+      if (!container) return null;
+      let currentValue = value ?? "";
+      let isOpen = false;
+
+      const render = () => {
+        const selected = options.find((o) => String(o.value) === String(currentValue)) || null;
+        const label = selected ? selected.label : placeholder;
+        const sub = selected?.sub || "";
+        container.innerHTML = `
+          <button type="button" class="cpm-dd-btn" aria-expanded="${isOpen}">
+            <span class="min-w-0 leading-tight">
+              <span class="block truncate ${selected ? "text-slate-900" : "text-slate-400"}">${escapeHtml(label)}</span>
+              ${sub ? `<span class="block text-[10px] font-medium text-slate-500 mt-0.5 truncate">${escapeHtml(sub)}</span>` : ""}
+            </span>
+            <span class="text-slate-400 text-xs shrink-0">${isOpen ? "▴" : "▾"}</span>
+          </button>
+          <div class="cpm-dd-menu ${isOpen ? "" : "hidden"}">
+            ${options.map((o) => {
+              const active = String(o.value) === String(currentValue);
+              return `
+                <button type="button" data-val="${escapeHtml(o.value)}" class="cpm-dd-opt ${active ? "is-selected" : ""}">
+                  <span class="block truncate">${escapeHtml(o.label)}</span>
+                  ${o.sub ? `<span class="block text-[10px] font-medium text-slate-500 mt-0.5">${escapeHtml(o.sub)}</span>` : ""}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        const btn = container.querySelector(".cpm-dd-btn");
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const next = !isOpen;
+          closeAllCustomDropdowns(containerId);
+          isOpen = next;
+          render();
+        });
+
+        container.querySelectorAll(".cpm-dd-opt").forEach((optEl) => {
+          optEl.addEventListener("click", (e) => {
+            e.stopPropagation();
+            currentValue = optEl.dataset.val;
+            isOpen = false;
+            render();
+            if (typeof onChange === "function") onChange(currentValue);
+          });
+        });
+      };
+
+      render();
+      const ctrl = {
+        close: () => {
+          if (isOpen) {
+            isOpen = false;
+            render();
+          }
+        },
+        setValue: (nextVal) => {
+          currentValue = nextVal ?? "";
+          isOpen = false;
+          render();
+        },
+        getValue: () => currentValue
+      };
+      customDropdownControllers.set(containerId, ctrl);
+      return ctrl;
+    }
+
+    document.addEventListener("click", () => {
+      closeAllCustomDropdowns();
+      document.getElementById("att-period-menu")?.classList.add("hidden");
+      document.getElementById("rep-month-menu")?.classList.add("hidden");
+    });
 
     function fitIdentityTexts() {
       const configs = [
@@ -795,6 +923,12 @@
     function toMonthKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }
     function formatShortTime(d) { return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false }); }
     function formatShortDate(d) { return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+    function formatDuration(ms) {
+      const totalMin = Math.max(0, Math.ceil(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return h > 0 ? `${h} jam ${m} menit` : `${m} menit`;
+    }
 
     function getCpmPeriodKey(dateObj) {
       const y = dateObj.getFullYear(), m = dateObj.getMonth(), day = dateObj.getDate();
@@ -851,7 +985,6 @@
       const menu = document.getElementById("rep-month-menu");
       const months = getRecentCalendarMonths(3);
       const currentKey = sel.value && months.some((m) => m.key === sel.value) ? sel.value : months[0].key;
-      sel.innerHTML = months.map((m) => `<option value="${m.key}">${escapeHtml(m.label)}</option>`).join("");
       sel.value = currentKey;
       menu.innerHTML = months.map((m, idx) => `
         <button type="button" data-month="${m.key}" class="rep-month-option w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 leading-tight ${m.key === currentKey ? "bg-red-50/70" : ""}">
@@ -948,18 +1081,87 @@
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
+    function initStaticCustomDropdowns() {
+      mountCustomDropdown({
+        containerId: "dd-pkg-type",
+        options: [
+          { value: "Paket", label: "Paket" },
+          { value: "Dokumen", label: "Dokumen" }
+        ],
+        value: formSelectValues.pkgType,
+        onChange: (v) => { formSelectValues.pkgType = v; }
+      });
+
+      mountCustomDropdown({
+        containerId: "dd-veh-owner",
+        options: [
+          { value: "Inventaris", label: "Inventaris" },
+          { value: "Staf Klien", label: "Staf Klien" }
+        ],
+        value: formSelectValues.vehOwner,
+        onChange: (v) => { formSelectValues.vehOwner = v; }
+      });
+
+      const shiftOpts = [
+        { value: "Shift 1", label: "Shift 1" },
+        { value: "Shift 2", label: "Shift 2" },
+        { value: "Shift 3", label: "Shift 3" }
+      ];
+      mountCustomDropdown({
+        containerId: "dd-ho-from",
+        options: shiftOpts,
+        value: formSelectValues.hoFrom,
+        onChange: (v) => { formSelectValues.hoFrom = v; }
+      });
+      mountCustomDropdown({
+        containerId: "dd-ho-to",
+        options: shiftOpts,
+        value: formSelectValues.hoTo,
+        onChange: (v) => { formSelectValues.hoTo = v; }
+      });
+      mountCustomDropdown({
+        containerId: "dd-temp-shift",
+        options: shiftOpts,
+        value: formSelectValues.tempShift,
+        onChange: (v) => { formSelectValues.tempShift = v; }
+      });
+      mountCustomDropdown({
+        containerId: "dd-emp-role",
+        options: [
+          { value: "cleaning", label: "Staf Cleaning" },
+          { value: "security", label: "Staf Security" }
+        ],
+        value: formSelectValues.empRole,
+        onChange: (v) => { formSelectValues.empRole = v; }
+      });
+    }
+
     function renderInventoryChecklist() {
-      document.getElementById("inv-checklist-container").innerHTML = INVENTORY_ITEMS.map((item) => `
+      const container = document.getElementById("inv-checklist-container");
+      container.innerHTML = INVENTORY_ITEMS.map((item, idx) => `
         <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
           <span class="text-[11px] font-semibold text-slate-800">${escapeHtml(item)}</span>
           <div class="flex items-center gap-1.5">
             <input type="number" min="0" value="1" data-inv-qty="${escapeHtml(item)}" class="w-12 px-1.5 py-1 border border-slate-300 rounded text-[11px] text-center" />
-            <select data-inv-status="${escapeHtml(item)}" class="px-2 py-1 border border-slate-300 rounded text-[11px] bg-white">
-              <option value="Baik">Baik</option><option value="Kurang / Rusak">Kurang / Rusak</option><option value="Hilang">Hilang</option>
-            </select>
+            <div id="dd-inv-${idx}" class="relative w-32"></div>
           </div>
         </div>
       `).join("");
+
+      const statusOpts = [
+        { value: "Baik", label: "Baik" },
+        { value: "Kurang / Rusak", label: "Kurang / Rusak" },
+        { value: "Hilang", label: "Hilang" }
+      ];
+      INVENTORY_ITEMS.forEach((item, idx) => {
+        if (!invStatusValues[item]) invStatusValues[item] = "Baik";
+        mountCustomDropdown({
+          containerId: `dd-inv-${idx}`,
+          options: statusOpts,
+          value: invStatusValues[item],
+          onChange: (v) => { invStatusValues[item] = v; }
+        });
+      });
     }
 
     function switchSecuritySubTab(tab) {
@@ -1027,7 +1229,6 @@
 
     function configureReportFormByRole(keepSecTab = false) {
       const sec = isSecurityRole();
-      const catSel = document.getElementById("rep-category");
       document.getElementById("sec-modules-nav").classList.toggle("hidden", !sec);
       document.getElementById("btn-report-sub").textContent = sec ? "Kontrol Security" : "Inspeksi Cleaning";
       document.getElementById("rep-title").textContent = sec ? "Sistem Kontrol Security CPM" : "Inspeksi & Laporan Cleaning";
@@ -1035,11 +1236,27 @@
       document.getElementById("rep-spot-label").textContent = sec ? "Pos / Titik Patroli (Wajib)" : "Titik / Nama Ruangan (Wajib)";
       document.getElementById("rep-spot").placeholder = sec ? "Contoh: Pos Gerbang Utama / Perimeter Utara" : "Contoh: Toilet Lantai 1 / Ruang Kerja Direktur";
       document.getElementById("hist-tab-rep").textContent = sec ? "Laporan Security" : "Laporan Cleaning";
+
       const templates = getActiveTemplates();
-      catSel.innerHTML = Object.keys(templates).map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${templates[k].length} Item)</option>`).join("");
-      document.getElementById("rep-subarea-box").classList.toggle("hidden", sec || catSel.value !== "Area Umum");
-      renderChecklist(catSel.value);
+      const catKeys = Object.keys(templates);
+      if (!catKeys.includes(formSelectValues.repCategory)) {
+        formSelectValues.repCategory = catKeys[0];
+      }
+      mountCustomDropdown({
+        containerId: "dd-rep-category",
+        options: catKeys.map((k) => ({ value: k, label: `${k} (${templates[k].length} Item)` })),
+        value: formSelectValues.repCategory,
+        onChange: (val) => {
+          formSelectValues.repCategory = val;
+          document.getElementById("rep-subarea-box").classList.toggle("hidden", sec || val !== "Area Umum");
+          renderChecklist(val);
+        }
+      });
+
+      document.getElementById("rep-subarea-box").classList.toggle("hidden", sec || formSelectValues.repCategory !== "Area Umum");
+      renderChecklist(formSelectValues.repCategory);
       renderInventoryChecklist();
+
       if (sec) {
         if (!keepSecTab) switchSecuritySubTab("pos");
       } else {
@@ -1056,18 +1273,24 @@
       checklistState = {};
       const container = document.getElementById("rep-checklist-container");
       container.innerHTML = "";
-      items.forEach((item) => {
+      items.forEach((item, idx) => {
         checklistState[item.key] = item.normal;
         const row = document.createElement("div");
         row.className = "bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2";
-        row.innerHTML = `<span class="text-[11px] font-semibold text-slate-800">${escapeHtml(item.label)}</span>
-          <select data-key="${escapeHtml(item.key)}" class="rep-check-select px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold shrink-0">
-            ${item.options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join("")}
-          </select>`;
+        row.innerHTML = `
+          <span class="text-[11px] font-semibold text-slate-800 min-w-0">${escapeHtml(item.label)}</span>
+          <div id="dd-chk-${escapeHtml(item.key)}-${idx}" class="relative w-36 shrink-0"></div>
+        `;
         container.appendChild(row);
-      });
-      container.querySelectorAll(".rep-check-select").forEach((sel) => {
-        sel.addEventListener("change", () => { checklistState[sel.dataset.key] = sel.value; updateChecklistSummary(); });
+        mountCustomDropdown({
+          containerId: `dd-chk-${item.key}-${idx}`,
+          options: item.options.map((opt) => ({ value: opt, label: opt })),
+          value: item.normal,
+          onChange: (val) => {
+            checklistState[item.key] = val;
+            updateChecklistSummary();
+          }
+        });
       });
       updateChecklistSummary();
     }
@@ -1078,7 +1301,7 @@
     }
 
     function updateChecklistSummary() {
-      const issues = getChecklistIssues(document.getElementById("rep-category").value);
+      const issues = getChecklistIssues(formSelectValues.repCategory);
       const badge = document.getElementById("rep-checklist-summary"), notesLabel = document.getElementById("rep-notes-label");
       if (issues.length === 0) { badge.textContent = "Semua Normal"; badge.className = "text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded"; notesLabel.textContent = "Catatan Lapangan (Opsional)"; }
       else { badge.textContent = `${issues.length} Perlu Tindak Lanjut`; badge.className = "text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded"; notesLabel.textContent = "Catatan Lapangan (Wajib diisi karena ada temuan)"; }
@@ -1162,7 +1385,7 @@
         const items = {}; let issues = 0;
         INVENTORY_ITEMS.forEach((item) => {
           const qty = Number(document.querySelector(`[data-inv-qty="${item}"]`)?.value || 0);
-          const status = document.querySelector(`[data-inv-status="${item}"]`)?.value || "Baik";
+          const status = invStatusValues[item] || "Baik";
           if (status !== "Baik") issues++;
           items[item] = { qty, status };
         });
@@ -1187,7 +1410,7 @@
         const now = new Date();
         await addDoc(collection(db, "security_vehicles"), {
           createdByUid: currentUser.uid, recordedByName: currentProfile.nama || "-", areaName: currentAssignmentLabels.areaLabel,
-          type, plate, user, ownerType: document.getElementById("veh-owner").value,
+          type, plate, user, ownerType: formSelectValues.vehOwner,
           status: "KELUAR", outAt: now.toLocaleString("id-ID", { hour12: false }),
           createdAtMs: now.getTime(), createdAt: serverTimestamp()
         });
@@ -1248,7 +1471,7 @@
       if (!name) { setBanner("rep-banner", "warn", "Wajib isi nama tenaga pengganti."); return; }
       await addDoc(collection(db, "security_shift_rosters"), {
         dateKey: toDateKey(new Date()), areaQuery: document.getElementById("roster-area-search").value.trim() || currentAssignmentLabels.areaLabel,
-        staffName: name, phone: document.getElementById("temp-phone").value.trim() || "-", shift: document.getElementById("temp-shift").value,
+        staffName: name, phone: document.getElementById("temp-phone").value.trim() || "-", shift: formSelectValues.tempShift,
         isTemp: true, assignedByUid: currentUser.uid, createdAtMs: Date.now(), createdAt: serverTimestamp()
       });
       document.getElementById("temp-name").value = ""; document.getElementById("temp-phone").value = "";
@@ -1540,6 +1763,13 @@
           <div><b>Penerima Akhir:</b> ${escapeHtml(draft.receiver)}</div>
         `;
         extraBox.classList.remove("hidden");
+      } else if (draft.kind === "attendance" && draft.isOvertime) {
+        const modeLabel = draft.shiftMode === "SHIFT_SWAP" ? "Tukar Shift" : "Lembur";
+        extraBox.innerHTML = `
+          <div><b>Mode:</b> ${escapeHtml(modeLabel)}</div>
+          <div><b>Keterangan:</b> ${escapeHtml(draft.overtimeNote || "-")}</div>
+        `;
+        extraBox.classList.remove("hidden");
       } else {
         extraBox.classList.add("hidden");
         extraBox.innerHTML = "";
@@ -1552,12 +1782,23 @@
         const reason = document.getElementById("att-reason").value.trim(), overtimeNote = document.getElementById("att-overtime-note").value.trim();
         if (!gpsState.ok || gpsState.zone === "RED") { setBanner("att-banner", "err", "Lokasi GPS tidak valid / Zona Merah."); return; }
         if (gpsState.zone === "YELLOW" && !reason) { setBanner("att-banner", "warn", "Wajib isi alasan di luar radius."); return; }
-        if (isOvertimeMode && !overtimeNote) { setBanner("att-banner", "warn", "Wajib isi keterangan lembur."); return; }
+        if (isOvertimeMode && !overtimeNote) {
+          setBanner("att-banner", "warn", selectedShiftMode === "SHIFT_SWAP" ? "Wajib isi keterangan tukar shift." : "Wajib isi keterangan lembur.");
+          return;
+        }
         const typeToSend = isOvertimeMode ? selectedOvertimeType : selectedAttType;
         const replaceOpenIn = !isOvertimeMode && typeToSend === "IN" && attendanceShiftState.hasOpenIn;
         if (replaceOpenIn && !confirm("Absen masuk lama akan digantikan (maksimal 1 kali ulang). Lanjutkan?")) return;
         const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("attendance", "user", now);
-        pendingDraft = { kind: "attendance", now, photoDataUrl, reason, checkpoint: document.getElementById("att-checkpoint").value.trim(), type: typeToSend, isOvertime: isOvertimeMode, overtimeNote: isOvertimeMode ? overtimeNote : null, replaceOpenIn, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+        pendingDraft = {
+          kind: "attendance", now, photoDataUrl, reason,
+          type: typeToSend,
+          isOvertime: isOvertimeMode,
+          shiftMode: isOvertimeMode ? selectedShiftMode : null,
+          overtimeNote: isOvertimeMode ? overtimeNote : null,
+          replaceOpenIn, nama: currentProfile.nama, nik: currentProfile.nik,
+          timeStr: now.toLocaleString("id-ID", { hour12: false })
+        };
         openConfirmModalUI("Ringkasan Absensi", formatAttTypeLabel(typeToSend).toUpperCase(), pendingDraft);
       } catch (e) { setBanner("att-banner", "err", e.message); }
     });
@@ -1575,7 +1816,7 @@
           const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
           const courier = document.getElementById("pkg-courier").value.trim(), recipient = document.getElementById("pkg-recipient").value.trim();
           if (!courier || !recipient) { setBanner("rep-banner", "warn", "Wajib isi ekspedisi dan penerima paket."); return; }
-          pendingDraft = { kind: "pkg_in", now, photoDataUrl, type: document.getElementById("pkg-type").value, courier, recipient, notes: document.getElementById("pkg-notes").value.trim() || null, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+          pendingDraft = { kind: "pkg_in", now, photoDataUrl, type: formSelectValues.pkgType, courier, recipient, notes: document.getElementById("pkg-notes").value.trim() || null, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
           openConfirmModalUI("Ringkasan Paket Masuk", "PAKET", pendingDraft);
           return;
         }
@@ -1583,11 +1824,11 @@
           const sender = document.getElementById("handover-sender").value.trim(), receiver = document.getElementById("handover-receiver").value.trim(), notes = document.getElementById("handover-notes").value.trim();
           if (!sender || !receiver || !notes) { setBanner("rep-banner", "warn", "Wajib isi petugas menyerahkan, petugas menerima, dan keterangan apel."); return; }
           const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
-          pendingDraft = { kind: "handover", now, photoDataUrl, fromShift: document.getElementById("handover-from-shift").value, sender, toShift: document.getElementById("handover-to-shift").value, receiver, notes, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
+          pendingDraft = { kind: "handover", now, photoDataUrl, fromShift: formSelectValues.hoFrom, sender, toShift: formSelectValues.hoTo, receiver, notes, nama: currentProfile.nama, nik: currentProfile.nik, timeStr: now.toLocaleString("id-ID", { hour12: false }) };
           openConfirmModalUI("Ringkasan Serah Terima Shift", "APEL", pendingDraft);
           return;
         }
-        const category = document.getElementById("rep-category").value, spot = document.getElementById("rep-spot").value.trim(), notes = document.getElementById("rep-notes").value.trim(), issues = getChecklistIssues(category);
+        const category = formSelectValues.repCategory, spot = document.getElementById("rep-spot").value.trim(), notes = document.getElementById("rep-notes").value.trim(), issues = getChecklistIssues(category);
         if (!spot) { setBanner("rep-banner", "warn", "Wajib isi titik/pos."); return; }
         if (issues.length > 0 && !notes) { setBanner("rep-banner", "warn", "Wajib isi catatan lapangan karena ada temuan."); return; }
         const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("report", repFacingMode, now);
@@ -1630,7 +1871,16 @@
           badge = "APEL SHIFT TERSIMPAN"; msg = `Serah terima ${d.fromShift} ke ${d.toShift} berhasil disimpan.`; openSec = true;
         } else {
           const up = await uploadPhotoToDrive("Absensi", d.photoDataUrl, `ABS_${d.type}_${d.nik}_${Date.now()}.jpg`);
-          const ref = await addDoc(collection(db, "attendance_logs"), { uid: currentUser.uid, nik: d.nik, nama: d.nama, role: currentProfile.role || "cleaning", areaName: currentAssignmentLabels.areaLabel, locationLabel: gpsState.locationLabel, type: d.type, isOvertime: Boolean(d.isOvertime), overtimeNote: d.overtimeNote || null, superseded: false, zone: gpsState.zone, approvalStatus: d.isOvertime ? "PENDING" : gpsState.approvalStatus, outOfRadiusReason: d.reason || null, photoFileId: up.fileId || null, photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null, clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp() });
+          const ref = await addDoc(collection(db, "attendance_logs"), {
+            uid: currentUser.uid, nik: d.nik, nama: d.nama, role: currentProfile.role || "cleaning",
+            areaName: currentAssignmentLabels.areaLabel, locationLabel: gpsState.locationLabel,
+            type: d.type, isOvertime: Boolean(d.isOvertime), shiftMode: d.shiftMode || null,
+            overtimeNote: d.overtimeNote || null, superseded: false, zone: gpsState.zone,
+            approvalStatus: d.isOvertime ? "PENDING" : gpsState.approvalStatus,
+            outOfRadiusReason: d.reason || null, photoFileId: up.fileId || null,
+            photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
+            clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
+          });
           if (d.replaceOpenIn && attendanceShiftState.openInDoc?.id) {
             try { await updateDoc(doc(db, "attendance_logs", attendanceShiftState.openInDoc.id), { superseded: true, replacedBy: ref.id, supersededAt: serverTimestamp() }); } catch {}
           }
@@ -1668,21 +1918,68 @@
       const logs = []; snap.forEach((d) => logs.push({ id: d.id, ...d.data() }));
       logs.sort((a, b) => getLogDate(b) - getLogDate(a));
       cachedAttendanceLogs = logs;
-      const active = logs.filter((x) => !x.superseded), now = new Date(), todayKey = toDateKey(now);
-      let openIn = null, matchedOut = null;
-      if (isSecurityRole()) {
-        const ins = active.filter((x) => x.type === "IN" && (now - getLogDate(x)) <= 24 * 3600 * 1000);
-        const outs = active.filter((x) => x.type === "OUT" && (now - getLogDate(x)) <= 24 * 3600 * 1000);
-        openIn = ins[0] || null;
-        if (openIn) matchedOut = outs.find((o) => getLogDate(o) >= getLogDate(openIn)) || null;
-      } else {
-        openIn = active.filter((x) => x.type === "IN" && toDateKey(getLogDate(x)) === todayKey)[0] || null;
-        matchedOut = active.filter((x) => x.type === "OUT" && toDateKey(getLogDate(x)) === todayKey)[0] || null;
+
+      const active = logs.filter((x) => !x.superseded);
+      const nowMs = Date.now();
+      const todayKey = toDateKey(new Date(nowMs));
+
+      const regularLogs = active.filter((x) => x.type === "IN" || x.type === "OUT");
+      let openIn = null;
+      let completedPair = null;
+
+      if (regularLogs.length) {
+        const latest = regularLogs[0];
+        if (latest.type === "IN") {
+          openIn = latest;
+          const prevOut = regularLogs.find((x) => x.type === "OUT" && getLogDate(x) <= getLogDate(latest));
+          if (prevOut) completedPair = { inDoc: latest, outDoc: prevOut };
+        } else if (latest.type === "OUT") {
+          const matchingIn = regularLogs.find((x) => x.type === "IN" && getLogDate(x) <= getLogDate(latest));
+          if (matchingIn) completedPair = { inDoc: matchingIn, outDoc: latest };
+        }
       }
+
+      let cooldownRemainingMs = 0;
+      let isComplete = false;
+      if (!openIn && completedPair?.outDoc) {
+        const outMs = getLogDate(completedPair.outDoc).getTime();
+        const elapsed = nowMs - outMs;
+        if (elapsed < REGULAR_COOLDOWN_MS) {
+          isComplete = true;
+          cooldownRemainingMs = REGULAR_COOLDOWN_MS - elapsed;
+        }
+      }
+
       const openOtIn = active.find((x) => x.type === "OT_IN" && toDateKey(getLogDate(x)) === todayKey) || null;
       const openOtOut = active.find((x) => x.type === "OT_OUT" && toDateKey(getLogDate(x)) === todayKey) || null;
-      attendanceShiftState = { isComplete: Boolean(openIn && matchedOut), hasOpenIn: Boolean(openIn && !matchedOut), openInDoc: openIn, openOtInDoc: openOtIn, dayPair: { inDoc: openIn, outDoc: matchedOut, otInDoc: openOtIn, otOutDoc: openOtOut } };
+
+      attendanceShiftState = {
+        isComplete,
+        hasOpenIn: Boolean(openIn),
+        openInDoc: openIn,
+        openOtInDoc: openOtIn,
+        cooldownRemainingMs,
+        dayPair: {
+          inDoc: completedPair?.inDoc || openIn || null,
+          outDoc: completedPair?.outDoc || null,
+          otInDoc: openOtIn,
+          otOutDoc: openOtOut
+        }
+      };
       applyAttendanceButtonState();
+    }
+
+    function syncShiftModeUi() {
+      const isSwap = selectedShiftMode === "SHIFT_SWAP";
+      document.getElementById("btn-mode-ov").className = !isSwap
+        ? "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white"
+        : "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300";
+      document.getElementById("btn-mode-swap").className = isSwap
+        ? "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white"
+        : "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300";
+      document.getElementById("att-overtime-note").placeholder = isSwap
+        ? "Contoh: Tukar shift dengan Budi"
+        : "Contoh: Perintah lembur dari atasan";
     }
 
     function applyAttendanceButtonState() {
@@ -1692,10 +1989,16 @@
         btnIn.disabled = true; btnOut.disabled = true;
         btnIn.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
         btnOut.className = "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-400 cursor-not-allowed";
-        document.getElementById("overtime-summary-text").textContent = `Masuk ${formatShortTime(getLogDate(attendanceShiftState.dayPair.inDoc))} • Pulang ${formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc))}.`;
+        const inTime = attendanceShiftState.dayPair?.inDoc ? formatShortTime(getLogDate(attendanceShiftState.dayPair.inDoc)) : "-";
+        const outTime = attendanceShiftState.dayPair?.outDoc ? formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc)) : "-";
+        document.getElementById("overtime-summary-text").textContent = `Masuk ${inTime} • Pulang ${outTime}. Jeda reguler tersisa ${formatDuration(attendanceShiftState.cooldownRemainingMs)}.`;
         otBox.classList.remove("hidden");
         selectedOvertimeType = attendanceShiftState.openOtInDoc && !attendanceShiftState.dayPair.otOutDoc ? "OT_OUT" : "OT_IN";
-        syncOvertimeButtons(); submitBtn.textContent = "Pilih Absensi Lembur di Atas"; submitBtn.disabled = true; return;
+        syncShiftModeUi();
+        syncOvertimeButtons();
+        submitBtn.textContent = "Pilih Mode Lembur / Tukar Shift di Atas";
+        submitBtn.disabled = true;
+        return;
       }
       otBox.classList.add("hidden"); btnIn.disabled = false; btnOut.disabled = false; submitBtn.textContent = "Kirim Absensi";
       selectedAttType = attendanceShiftState.hasOpenIn ? "OUT" : "IN"; syncNormalAttButtons();
@@ -1710,7 +2013,6 @@
     }
     function initPeriodDropdown() {
       const sel = document.getElementById("att-period-select"), menu = document.getElementById("att-period-menu"), periods = getRecentPeriods(3);
-      sel.innerHTML = periods.map((p) => `<option value="${p.key}">${escapeHtml(p.key)}</option>`).join("");
       const currentKey = periods[0]?.key || getCpmPeriodKey(new Date()); sel.value = currentKey;
       menu.innerHTML = periods.map((p, idx) => {
         const parts = getCpmPeriodParts(p.key);
@@ -1749,7 +2051,7 @@
                   <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isComplete ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${dayStatus}</span>
                   ${approvalBadgeHtml(overallStatus)}
-                  ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur</span>` : ""}
+                  ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur / Tukar Shift</span>` : ""}
                 </div>
                 <div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> • Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div>
               </div>
@@ -1760,15 +2062,16 @@
                 ${sorted.map((l) => {
                   const urls = getPhotoCandidates(l, false);
                   const typeLabel = formatAttTypeLabel(l.type);
+                  const modeLabel = l.shiftMode === "SHIFT_SWAP" ? "Tukar Shift" : (l.isOvertime ? "Lembur" : "");
                   return `
                     <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-slate-900">${escapeHtml(typeLabel)} • ${formatShortTime(getLogDate(l))}</span>
                         ${approvalBadgeHtml(l.approvalStatus)}
                       </div>
-                      <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}</div>
+                      <div class="text-[10px] text-slate-600">Area: ${escapeHtml(l.areaName || "-")} • Zona: ${escapeHtml(l.zone || "-")}${modeLabel ? ` • Mode: ${escapeHtml(modeLabel)}` : ""}</div>
                       <div class="text-[10px] text-slate-500">Lokasi: ${escapeHtml(l.locationLabel || "-")}</div>
-                      ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Lembur: ${escapeHtml(l.overtimeNote)}</div>` : ""}
+                      ${l.overtimeNote ? `<div class="text-[10px] text-indigo-800">Keterangan: ${escapeHtml(l.overtimeNote)}</div>` : ""}
                       ${l.outOfRadiusReason ? `<div class="text-[10px] text-amber-800">Alasan luar radius: ${escapeHtml(l.outOfRadiusReason)}</div>` : ""}
                       ${urls.length ? `<button type="button" data-photo-payload="${escapeHtml(JSON.stringify({ title: `Absensi ${typeLabel} • ${formatShortDate(g.date)}`, urls }))}" class="mt-1 px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold">Lihat Foto</button>` : ""}
                     </div>
@@ -1795,17 +2098,17 @@
     async function hideAllSubPanels() {
       if (repQrScanner && repQrScanner.isScanning) { try { await repQrScanner.stop(); } catch {} }
       stopCamera();
+      closeAllCustomDropdowns();
       ["att-period-menu", "rep-month-menu", "attendance-panel", "report-panel", "history-panel"].forEach((id) => document.getElementById(id).classList.add("hidden"));
     }
 
-    document.getElementById("btn-open-attendance").addEventListener("click", async () => { await hideAllSubPanels(); document.getElementById("attendance-panel").classList.remove("hidden"); document.getElementById("security-checkpoint-box").classList.toggle("hidden", !isSecurityRole()); refreshGps(); await fetchAndEvaluateAttendanceState(); await startCamera("attendance", "user"); });
+    document.getElementById("btn-open-attendance").addEventListener("click", async () => { await hideAllSubPanels(); document.getElementById("attendance-panel").classList.remove("hidden"); refreshGps(); await fetchAndEvaluateAttendanceState(); await startCamera("attendance", "user"); });
     document.getElementById("btn-open-report").addEventListener("click", async () => { await hideAllSubPanels(); pendingPkgHandover = null; pendingPkgHandoverReceiver = ""; configureReportFormByRole(); document.getElementById("report-panel").classList.remove("hidden"); repFacingMode = "environment"; refreshGps(); await startCamera("report", repFacingMode); });
     document.getElementById("btn-open-history").addEventListener("click", async () => { await hideAllSubPanels(); configureReportFormByRole(); initPeriodDropdown(); initReportMonthDropdown(); document.getElementById("history-panel").classList.remove("hidden"); await Promise.all([loadAttendanceHistory(), loadReportHistory()]); });
-    document.getElementById("att-period-btn").addEventListener("click", () => { document.getElementById("rep-month-menu").classList.add("hidden"); document.getElementById("att-period-menu").classList.toggle("hidden"); });
+    document.getElementById("att-period-btn").addEventListener("click", (e) => { e.stopPropagation(); closeAllCustomDropdowns(); document.getElementById("rep-month-menu").classList.add("hidden"); document.getElementById("att-period-menu").classList.toggle("hidden"); });
     document.getElementById("att-period-menu").addEventListener("click", (e) => { const opt = e.target.closest(".att-period-option"); if (!opt) return; document.getElementById("att-period-select").value = opt.dataset.period; document.getElementById("att-period-menu").classList.add("hidden"); syncPeriodButtonLabel(opt.dataset.period); renderAttendanceHistory(); });
-    document.getElementById("rep-month-btn").addEventListener("click", () => { document.getElementById("att-period-menu").classList.add("hidden"); document.getElementById("rep-month-menu").classList.toggle("hidden"); });
+    document.getElementById("rep-month-btn").addEventListener("click", (e) => { e.stopPropagation(); closeAllCustomDropdowns(); document.getElementById("att-period-menu").classList.add("hidden"); document.getElementById("rep-month-menu").classList.toggle("hidden"); });
     document.getElementById("rep-month-menu").addEventListener("click", (e) => { const opt = e.target.closest(".rep-month-option"); if (!opt) return; document.getElementById("rep-month-select").value = opt.dataset.month; document.getElementById("rep-month-menu").classList.add("hidden"); syncReportMonthButtonLabel(opt.dataset.month); loadReportHistory(); });
-    document.getElementById("rep-month-select").addEventListener("change", () => { syncReportMonthButtonLabel(document.getElementById("rep-month-select").value); loadReportHistory(); });
     ["btn-close-attendance", "btn-close-report", "btn-close-history"].forEach((id) => document.getElementById(id).addEventListener("click", hideAllSubPanels));
     document.getElementById("btn-refresh-history").addEventListener("click", () => { loadAttendanceHistory(); loadReportHistory(); });
     document.getElementById("hist-tab-att").addEventListener("click", () => {
@@ -1828,7 +2131,8 @@
       document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
       document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
     });
-    document.getElementById("btn-toggle-overtime").addEventListener("click", () => { isOvertimeMode = true; document.getElementById("overtime-form").classList.remove("hidden"); document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED"; });
+    document.getElementById("btn-toggle-overtime").addEventListener("click", () => { isOvertimeMode = true; syncShiftModeUi(); document.getElementById("overtime-form").classList.remove("hidden"); document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED"; });
+    document.querySelectorAll(".shift-mode-btn").forEach((b) => b.addEventListener("click", () => { selectedShiftMode = b.dataset.shiftMode; syncShiftModeUi(); }));
     document.querySelectorAll(".ot-type-btn").forEach((b) => b.addEventListener("click", () => { selectedOvertimeType = b.dataset.ot; syncOvertimeButtons(); }));
     document.querySelectorAll(".att-type-btn").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { selectedAttType = b.dataset.type; syncNormalAttButtons(); } }));
     document.getElementById("btn-refresh-gps").addEventListener("click", refreshGps);
@@ -1837,6 +2141,8 @@
     document.getElementById("tab-staff").addEventListener("click", () => setLoginTab("staff"));
     document.getElementById("tab-admin").addEventListener("click", () => setLoginTab("admin"));
     window.addEventListener("resize", fitIdentityTexts);
+
+    initStaticCustomDropdowns();
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user || null;
@@ -1866,8 +2172,24 @@
       document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
       if (isAdmin && !masterLoaded) {
         const [cSnap, aSnap] = await Promise.all([getDocs(collection(db, "clients")), getDocs(collection(db, "areas"))]);
-        document.getElementById("emp-client").innerHTML = `<option value="">-- Pilih Client --</option>` + cSnap.docs.map((d) => `<option value="${d.id}">${escapeHtml(d.data().name || d.id)}</option>`).join("");
-        document.getElementById("emp-area").innerHTML = `<option value="">-- Pilih Area --</option>` + aSnap.docs.map((d) => `<option value="${d.id}">${escapeHtml(d.data().name || d.id)}</option>`).join("");
+        const clientOpts = cSnap.docs.map((d) => ({ value: d.id, label: d.data().name || d.id }));
+        const areaOpts = aSnap.docs.map((d) => ({ value: d.id, label: d.data().name || d.id }));
+        formSelectValues.empClient = clientOpts[0]?.value || "";
+        formSelectValues.empArea = areaOpts[0]?.value || "";
+        mountCustomDropdown({
+          containerId: "dd-emp-client",
+          options: clientOpts.length ? clientOpts : [{ value: "", label: "Tidak ada client" }],
+          value: formSelectValues.empClient,
+          placeholder: "-- Pilih Client --",
+          onChange: (v) => { formSelectValues.empClient = v; }
+        });
+        mountCustomDropdown({
+          containerId: "dd-emp-area",
+          options: areaOpts.length ? areaOpts : [{ value: "", label: "Tidak ada area" }],
+          value: formSelectValues.empArea,
+          placeholder: "-- Pilih Area --",
+          onChange: (v) => { formSelectValues.empArea = v; }
+        });
         masterLoaded = true;
       }
       resetLoginUiState();
@@ -1932,8 +2254,8 @@
 
     document.getElementById("form-add-emp").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const nik = document.getElementById("emp-nik").value.trim(), nama = document.getElementById("emp-nama").value.trim(), role = document.getElementById("emp-role").value;
-      const clientId = document.getElementById("emp-client").value, areaId = document.getElementById("emp-area").value;
+      const nik = document.getElementById("emp-nik").value.trim(), nama = document.getElementById("emp-nama").value.trim(), role = formSelectValues.empRole;
+      const clientId = formSelectValues.empClient, areaId = formSelectValues.empArea;
       const cred = await createUserWithEmailAndPassword(secondaryAuth, nikToEmail(nik), DEFAULT_STAFF_PASSWORD);
       await setDoc(doc(db, "users", cred.user.uid), { nik, nama, role, clientId, areaId, mustChangePin: true, status_aktif: true, createdAt: serverTimestamp() });
       await signOut(secondaryAuth);
