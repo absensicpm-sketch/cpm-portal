@@ -37,6 +37,8 @@
       <span>CPM CONTROL SYSTEM — Manajemen</span>
     </div>
     <div class="role-bar">
+      <button type="button" id="btn-google-login" class="btn-primary" style="background:#fff;color:#e30613;border-color:#fff;">Masuk Google</button>
+      <button type="button" id="btn-logout" style="display:none;background:transparent;color:#fff;border-color:#fff;">Keluar</button>
       <label for="demo-role">Role Uji:</label>
       <select id="demo-role">
         <option value="admin_hq">Admin Pusat</option>
@@ -124,6 +126,9 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
       getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -138,8 +143,9 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
-    console.log("Firestore terhubung:", app.options.projectId);
+    const provider = new GoogleAuthProvider();
 
     let staffRows = [];
 
@@ -179,7 +185,7 @@
         btn.addEventListener("click", async () => {
           const uid = btn.dataset.uid;
           const nik = btn.dataset.nik;
-          const pin = prompt(`Set flag wajib ganti PIN (ketik 123456 atau PIN catatan) untuk NIK ${nik}:`);
+          const pin = prompt(`Set flag wajib ganti PIN (ketik 123456 atau catatan) untuk NIK ${nik}:`);
           if (!pin) return;
           await updateDoc(doc(db, "users", uid), {
             mustChangePin: true,
@@ -198,11 +204,32 @@
       renderStaff();
     }
 
+    document.getElementById("btn-google-login").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        alert("Login Google gagal: " + e.message);
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
     document.getElementById("demo-role")?.addEventListener("change", renderStaff);
     document.getElementById("search-staff")?.addEventListener("input", renderStaff);
-    loadUsers().catch((err) => {
-      console.error(err);
-      alert("Gagal baca koleksi users (cek Firestore Rules).");
+
+    onAuthStateChanged(auth, async (user) => {
+      document.getElementById("btn-google-login").style.display = user ? "none" : "inline-block";
+      document.getElementById("btn-logout").style.display = user ? "inline-block" : "none";
+      if (!user) {
+        staffRows = [];
+        renderStaff();
+        return;
+      }
+      try {
+        await loadUsers();
+      } catch (err) {
+        console.error(err);
+        alert("Sudah login, tapi gagal baca users: " + err.message);
+      }
     });
   </script>
 </body>
