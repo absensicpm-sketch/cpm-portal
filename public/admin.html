@@ -21,7 +21,6 @@
     button { cursor: pointer; background: #fff; }
     .btn-primary { background: var(--cpm-red); color: #fff; border-color: var(--cpm-red); font-weight: 600; }
     .info-note { background: #fff8eb; border: 1px solid #f5d08a; color: #7c4a03; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
-    .muted { color: var(--muted); font-size: 12px; margin: 6px 0 0; width: 100%; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: middle; }
@@ -62,7 +61,7 @@
           <input type="date" id="filter-yellow-date" />
         </div>
       </div>
-      <div id="yellow-alert-banner" class="info-note"></div>
+      <div id="yellow-alert-banner" class="info-note">Memuat antrean Zona Kuning...</div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -128,8 +127,8 @@
     import {
       getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-     import {
-      getFirestore, collection, getDocs, addDoc, query, where, orderBy, doc, updateDoc, serverTimestamp
+    import {
+      getFirestore, collection, getDocs, addDoc, query, where, doc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -151,46 +150,6 @@
     let yellowRows = [];
     let replacementRows = [];
 
-function renderReplacements() {
-  const tbody = document.getElementById("replacement-body");
-  if (!tbody) return;
-  tbody.innerHTML = replacementRows.map((r) => `<tr>
-    <td>${r.date || "-"} / ${r.shift || "-"}</td>
-    <td>${r.division || "-"} / ${r.area || "-"}</td>
-    <td>${r.replacedNik || "-"}</td>
-    <td>${r.replacementNik || r.emergencyLabel || "-"}</td>
-    <td>${r.createdByEmail || getRole()}</td>
-  </tr>`).join("");
-}
-
-async function loadReplacements() {
-  const snap = await getDocs(query(collection(db, "daily_replacements"), orderBy("createdAt", "desc")));
-  replacementRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  renderReplacements();
-}
-
-document.getElementById("form-replacement")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const date = document.getElementById("rep-date")?.value || "";
-  const shift = document.getElementById("rep-shift")?.value || "";
-  const division = document.getElementById("rep-division")?.value || "";
-  const area = document.getElementById("rep-area")?.value.trim() || "";
-  const replacedNik = document.getElementById("rep-target-nik")?.value.trim() || "";
-  const replacementNik = document.getElementById("rep-backup-nik")?.value.trim() || "";
-  const emergencyLabel = document.getElementById("rep-emergency-label")?.value.trim() || "";
-  if (!date || !area || !replacedNik) return alert("Lengkapi tanggal, area, dan NIK staf digantikan.");
-
-  await addDoc(collection(db, "daily_replacements"), {
-    date, shift, division, area, replacedNik, replacementNik, emergencyLabel,
-    createdByUid: auth.currentUser?.uid || "",
-    createdByEmail: auth.currentUser?.email || "",
-    createdByRole: getRole(),
-    createdAt: serverTimestamp()
-  });
-  e.target.reset();
-  await loadReplacements();
-});
-
     function getRole() {
       return document.getElementById("demo-role")?.value || "admin_hq";
     }
@@ -209,6 +168,55 @@ document.getElementById("form-replacement")?.addEventListener("submit", async (e
       if (r === "ops_security") return div === "security";
       return false;
     }
+
+    function renderReplacements() {
+      const tbody = document.getElementById("replacement-body");
+      if (!tbody) return;
+      tbody.innerHTML = replacementRows.map((r) => `<tr>
+        <td>${r.date || "-"} / ${r.shift || "-"}</td>
+        <td>${r.division || "-"} / ${r.area || "-"}</td>
+        <td>${r.replacedNik || "-"}</td>
+        <td>${r.replacementNik || r.emergencyLabel || "-"}</td>
+        <td>${r.createdByEmail || r.createdByRole || "-"}</td>
+      </tr>`).join("");
+    }
+
+    async function loadReplacements() {
+      const snap = await getDocs(collection(db, "daily_replacements"));
+      replacementRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      replacementRows.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      renderReplacements();
+    }
+
+    document.getElementById("replacement-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!auth.currentUser) return alert("Silakan Masuk Google terlebih dahulu.");
+
+      const date = document.getElementById("rep-date")?.value || "";
+      const shift = document.getElementById("rep-shift")?.value || "";
+      const division = document.getElementById("rep-division")?.value || "";
+      const area = document.getElementById("rep-area")?.value.trim() || "";
+      const replacedNik = document.getElementById("rep-replaced-nik")?.value.trim() || "";
+      const replacementNik = document.getElementById("rep-replacement-nik")?.value.trim() || "";
+      const emergencyLabel = document.getElementById("rep-temp-label")?.value.trim() || "";
+      if (!date || !area || !replacedNik) return alert("Lengkapi tanggal, area, dan NIK staf digantikan.");
+
+      try {
+        await addDoc(collection(db, "daily_replacements"), {
+          date, shift, division, area, replacedNik, replacementNik, emergencyLabel,
+          createdByUid: auth.currentUser.uid,
+          createdByEmail: auth.currentUser.email || "",
+          createdByRole: getRole(),
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        await loadReplacements();
+        alert("Penugasan pengganti tersimpan.");
+      } catch (err) {
+        console.error(err);
+        alert("Gagal simpan penugasan (cek Firestore Rules daily_replacements): " + err.message);
+      }
+    });
 
     function renderStaff() {
       const q = (document.getElementById("search-staff")?.value || "").toLowerCase();
@@ -249,6 +257,7 @@ document.getElementById("form-replacement")?.addEventListener("submit", async (e
 
     function renderYellow() {
       const tbody = document.getElementById("yellow-queue-body");
+      const banner = document.getElementById("yellow-alert-banner");
       const filterDiv = document.getElementById("filter-yellow-division")?.value || "all";
       const filterDate = document.getElementById("filter-yellow-date")?.value || "";
 
@@ -269,6 +278,11 @@ document.getElementById("form-replacement")?.addEventListener("submit", async (e
         }
         return true;
       });
+
+      const pendingCount = rows.filter((x) => String(x.approvalStatus || "PENDING").toUpperCase() === "PENDING").length;
+      if (banner) {
+        banner.textContent = `Total Zona Kuning tampil: ${rows.length} log • Menunggu approval: ${pendingCount}`;
+      }
 
       tbody.innerHTML = rows.map((x) => {
         const div = String(x.role || x.divisi || "-").toLowerCase();
@@ -346,15 +360,17 @@ document.getElementById("form-replacement")?.addEventListener("submit", async (e
       if (!user) {
         staffRows = [];
         yellowRows = [];
+        replacementRows = [];
         renderStaff();
         renderYellow();
+        renderReplacements();
         return;
       }
-      try {
-        await Promise.all([loadUsers(), loadYellowQueue(), loadReplacements()]);
-      } catch (err) {
-        console.error(err);
-        alert("Sudah login, tapi gagal baca data: " + err.message);
+      const results = await Promise.allSettled([loadUsers(), loadYellowQueue(), loadReplacements()]);
+      const failed = results.filter((r) => r.status === "rejected");
+      if (failed.length) {
+        console.error(failed.map((r) => r.reason));
+        alert("Sebagian data gagal dimuat (cek Firestore Rules): " + failed[0].reason?.message);
       }
     });
   </script>
