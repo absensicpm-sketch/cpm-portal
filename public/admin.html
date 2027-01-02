@@ -17,8 +17,8 @@
     .panel-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .panel-head h2 { margin: 0; font-size: 18px; }
     .filters, .grid-form { display: flex; flex-wrap: wrap; gap: 8px; }
-    input, select, button { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
-    button { cursor: pointer; background: #fff; }
+    input, select, button { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: #fff; }
+    button { cursor: pointer; }
     .btn-primary { background: var(--cpm-red); color: #fff; border-color: var(--cpm-red); font-weight: 600; }
     .info-note { background: #fff8eb; border: 1px solid #f5d08a; color: #7c4a03; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
     .table-wrap { overflow-x: auto; }
@@ -88,9 +88,18 @@
           <option value="cleaning">Cleaning</option>
           <option value="security">Security</option>
         </select>
-        <input type="text" id="rep-area" placeholder="Client / Area Tujuan" required />
-        <input type="text" id="rep-replaced-nik" placeholder="NIK Staf Digantikan" required />
-        <input type="text" id="rep-replacement-nik" placeholder="NIK Pengganti (opsional)" />
+        <select id="rep-client" required>
+          <option value="">-- Pilih Klien --</option>
+        </select>
+        <select id="rep-area" required>
+          <option value="">-- Pilih Area Tujuan --</option>
+        </select>
+        <select id="rep-replaced-nik" required>
+          <option value="">-- Pilih Staf Digantikan --</option>
+        </select>
+        <select id="rep-replacement-nik">
+          <option value="">-- Pilih Petugas Pengganti (opsional) --</option>
+        </select>
         <input type="text" id="rep-temp-label" placeholder="Label Darurat Non-NIK (opsional)" />
         <button type="submit" class="btn-primary">Simpan Penugasan</button>
       </form>
@@ -147,8 +156,18 @@
     const provider = new GoogleAuthProvider();
 
     let staffRows = [];
+    let clientRows = [];
+    let areaRows = [];
     let yellowRows = [];
     let replacementRows = [];
+
+    function esc(v) {
+      return String(v || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function getRole() {
       return document.getElementById("demo-role")?.value || "admin_hq";
@@ -169,16 +188,106 @@
       return false;
     }
 
+    function getAreaName(areaId, fallback = "-") {
+      if (!areaId) return fallback;
+      const found = areaRows.find((a) => a.id === areaId);
+      return found?.name || found?.nama || areaId;
+    }
+
+    function getStaffLabel(nik, fallbackName = "") {
+      if (!nik) return fallbackName || "-";
+      const found = staffRows.find((s) => String(s.nik || "") === String(nik));
+      if (found) return `${found.nama || "-"} (${found.nik})`;
+      return fallbackName ? `${fallbackName} (${nik})` : nik;
+    }
+
+    function populateReplacementOptions(preserveClient = "", preserveArea = "") {
+      const clientSel = document.getElementById("rep-client");
+      const areaSel = document.getElementById("rep-area");
+      const divVal = document.getElementById("rep-division")?.value || "cleaning";
+      const replacedSel = document.getElementById("rep-replaced-nik");
+      const replacementSel = document.getElementById("rep-replacement-nik");
+
+      if (clientSel) {
+        const selectedClient = preserveClient || clientSel.value;
+        clientSel.innerHTML = `<option value="">-- Pilih Klien --</option>` + clientRows.map((c) => {
+          const label = c.name || c.nama || c.id;
+          return `<option value="${esc(c.id)}">${esc(label)}</option>`;
+        }).join("");
+        if (selectedClient && clientRows.some((c) => c.id === selectedClient)) {
+          clientSel.value = selectedClient;
+        }
+      }
+
+      if (areaSel && clientSel) {
+        const cid = clientSel.value;
+        const filteredAreas = cid
+          ? areaRows.filter((a) => !a.clientId || a.clientId === cid)
+          : areaRows;
+        const selectedArea = preserveArea || areaSel.value;
+        areaSel.innerHTML = `<option value="">-- Pilih Area Tujuan --</option>` + filteredAreas.map((a) => {
+          const label = a.name || a.nama || a.id;
+          return `<option value="${esc(a.id)}">${esc(label)}</option>`;
+        }).join("");
+        if (selectedArea && filteredAreas.some((a) => a.id === selectedArea)) {
+          areaSel.value = selectedArea;
+        }
+      }
+
+      const staffByDiv = staffRows.filter((s) => {
+        if (!s.nik) return false;
+        const sDiv = String(s.divisi || s.role || "").toLowerCase();
+        return sDiv === divVal;
+      });
+      const sourceStaff = staffByDiv.length ? staffByDiv : staffRows.filter((s) => s.nik);
+
+      const staffOptionsHtml = sourceStaff.map((s) => {
+        const areaText = s.area || getAreaName(s.areaId, "");
+        const suffix = areaText ? ` — ${areaText}` : "";
+        return `<option value="${esc(s.nik)}">${esc(s.nama || "-")} (${esc(s.nik)})${esc(suffix)}</option>`;
+      }).join("");
+
+      if (replacedSel) {
+        const prev = replacedSel.value;
+        replacedSel.innerHTML = `<option value="">-- Pilih Staf Digantikan --</option>${staffOptionsHtml}`;
+        if (prev && sourceStaff.some((s) => String(s.nik) === prev)) replacedSel.value = prev;
+      }
+
+      if (replacementSel) {
+        const prev = replacementSel.value;
+        replacementSel.innerHTML = `<option value="">-- Pilih Petugas Pengganti (opsional) --</option>${staffOptionsHtml}`;
+        if (prev && sourceStaff.some((s) => String(s.nik) === prev)) replacementSel.value = prev;
+      }
+    }
+
+    async function loadMasterLocations() {
+      const [cSnap, aSnap] = await Promise.all([
+        getDocs(collection(db, "clients")),
+        getDocs(collection(db, "areas"))
+      ]);
+      clientRows = cSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      areaRows = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      populateReplacementOptions();
+    }
+
     function renderReplacements() {
       const tbody = document.getElementById("replacement-body");
       if (!tbody) return;
-      tbody.innerHTML = replacementRows.map((r) => `<tr>
-        <td>${r.date || "-"} / ${r.shift || "-"}</td>
-        <td>${r.division || "-"} / ${r.area || "-"}</td>
-        <td>${r.replacedNik || "-"}</td>
-        <td>${r.replacementNik || r.emergencyLabel || "-"}</td>
-        <td>${r.createdByEmail || r.createdByRole || "-"}</td>
-      </tr>`).join("");
+      tbody.innerHTML = replacementRows.map((r) => {
+        const areaText = r.areaName || getAreaName(r.areaId, r.area || "-");
+        const clientPrefix = r.clientName ? `${r.clientName} • ` : "";
+        const replacedText = getStaffLabel(r.replacedNik, r.replacedName);
+        const replacementText = r.replacementNik
+          ? getStaffLabel(r.replacementNik, r.replacementName)
+          : (r.emergencyLabel || "-");
+        return `<tr>
+          <td>${esc(r.date || "-")} / ${esc(r.shift || "-")}</td>
+          <td>${esc(r.division || "-")} / ${esc(clientPrefix + areaText)}</td>
+          <td>${esc(replacedText)}</td>
+          <td>${esc(replacementText)}</td>
+          <td>${esc(r.createdByEmail || r.createdByRole || "-")}</td>
+        </tr>`;
+      }).join("");
     }
 
     async function loadReplacements() {
@@ -195,21 +304,35 @@
       const date = document.getElementById("rep-date")?.value || "";
       const shift = document.getElementById("rep-shift")?.value || "";
       const division = document.getElementById("rep-division")?.value || "";
-      const area = document.getElementById("rep-area")?.value.trim() || "";
-      const replacedNik = document.getElementById("rep-replaced-nik")?.value.trim() || "";
-      const replacementNik = document.getElementById("rep-replacement-nik")?.value.trim() || "";
+      const clientId = document.getElementById("rep-client")?.value || "";
+      const areaId = document.getElementById("rep-area")?.value || "";
+      const replacedNik = document.getElementById("rep-replaced-nik")?.value || "";
+      const replacementNik = document.getElementById("rep-replacement-nik")?.value || "";
       const emergencyLabel = document.getElementById("rep-temp-label")?.value.trim() || "";
-      if (!date || !area || !replacedNik) return alert("Lengkapi tanggal, area, dan NIK staf digantikan.");
+      if (!date || !clientId || !areaId || !replacedNik) {
+        return alert("Lengkapi tanggal, klien, area tujuan, dan staf digantikan.");
+      }
+
+      const clientObj = clientRows.find((c) => c.id === clientId);
+      const clientName = clientObj?.name || clientObj?.nama || clientId;
+      const areaName = getAreaName(areaId, areaId);
+      const replacedObj = staffRows.find((s) => String(s.nik) === String(replacedNik));
+      const replacementObj = staffRows.find((s) => String(s.nik) === String(replacementNik));
 
       try {
         await addDoc(collection(db, "daily_replacements"), {
-          date, shift, division, area, replacedNik, replacementNik, emergencyLabel,
+          date, shift, division,
+          clientId, clientName, areaId, areaName, area: areaName,
+          replacedNik, replacedName: replacedObj?.nama || "",
+          replacementNik, replacementName: replacementObj?.nama || "",
+          emergencyLabel,
           createdByUid: auth.currentUser.uid,
           createdByEmail: auth.currentUser.email || "",
           createdByRole: getRole(),
           createdAt: serverTimestamp()
         });
         e.target.reset();
+        populateReplacementOptions();
         await loadReplacements();
         alert("Penugasan pengganti tersimpan.");
       } catch (err) {
@@ -229,12 +352,12 @@
         const div = String(s.divisi || s.role || "").toLowerCase();
         const aktif = s.status_aktif === false ? "nonaktif" : "active";
         return `<tr>
-          <td>${s.nik || "-"}</td>
-          <td>${s.nama || "-"}</td>
-          <td>${div || "-"}</td>
-          <td>${s.area || s.areaId || "-"}</td>
-          <td>${aktif}</td>
-          <td>${canResetPin(div) ? `<button data-uid="${s.uid}" data-nik="${s.nik || ""}" class="btn-reset-pin">Reset PIN</button>` : "-"}</td>
+          <td>${esc(s.nik || "-")}</td>
+          <td>${esc(s.nama || "-")}</td>
+          <td>${esc(div || "-")}</td>
+          <td>${esc(s.area || s.areaId || "-")}</td>
+          <td>${esc(aktif)}</td>
+          <td>${canResetPin(div) ? `<button data-uid="${esc(s.uid)}" data-nik="${esc(s.nik || "")}" class="btn-reset-pin">Reset PIN</button>` : "-"}</td>
         </tr>`;
       }).join("");
 
@@ -295,14 +418,14 @@
           : `${freq}x`;
 
         return `<tr>
-          <td>${x.clientTimestamp || "-"}</td>
-          <td><strong>${x.nik || "-"}</strong> - ${x.nama || "-"}</td>
-          <td>${div} / ${x.areaName || "-"}</td>
-          <td>${x.outOfRadiusReason || "-"}</td>
+          <td>${esc(x.clientTimestamp || "-")}</td>
+          <td><strong>${esc(x.nik || "-")}</strong> - ${esc(x.nama || "-")}</td>
+          <td>${esc(div)} / ${esc(x.areaName || "-")}</td>
+          <td>${esc(x.outOfRadiusReason || "-")}</td>
           <td>${freqBadge}</td>
-          <td>${status}</td>
+          <td>${esc(status)}</td>
           <td>${allowed
-            ? `<button data-id="${x.id}" data-dec="APPROVED" class="btn-dec-yellow">Setujui</button> <button data-id="${x.id}" data-dec="REJECTED" class="btn-dec-yellow">Tolak</button>`
+            ? `<button data-id="${esc(x.id)}" data-dec="APPROVED" class="btn-dec-yellow">Setujui</button> <button data-id="${esc(x.id)}" data-dec="REJECTED" class="btn-dec-yellow">Tolak</button>`
             : "-"}</td>
         </tr>`;
       }).join("");
@@ -328,6 +451,7 @@
       const snap = await getDocs(collection(db, "users"));
       staffRows = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
       renderStaff();
+      populateReplacementOptions();
     }
 
     async function loadYellowQueue() {
@@ -353,20 +477,30 @@
     document.getElementById("search-staff")?.addEventListener("input", renderStaff);
     document.getElementById("filter-yellow-division")?.addEventListener("change", renderYellow);
     document.getElementById("filter-yellow-date")?.addEventListener("change", renderYellow);
+    document.getElementById("rep-client")?.addEventListener("change", () => populateReplacementOptions());
+    document.getElementById("rep-division")?.addEventListener("change", () => populateReplacementOptions());
 
     onAuthStateChanged(auth, async (user) => {
       document.getElementById("btn-google-login").style.display = user ? "none" : "inline-block";
       document.getElementById("btn-logout").style.display = user ? "inline-block" : "none";
       if (!user) {
         staffRows = [];
+        clientRows = [];
+        areaRows = [];
         yellowRows = [];
         replacementRows = [];
         renderStaff();
         renderYellow();
         renderReplacements();
+        populateReplacementOptions();
         return;
       }
-      const results = await Promise.allSettled([loadUsers(), loadYellowQueue(), loadReplacements()]);
+      const results = await Promise.allSettled([
+        loadUsers(),
+        loadMasterLocations(),
+        loadYellowQueue(),
+        loadReplacements()
+      ]);
       const failed = results.filter((r) => r.status === "rejected");
       if (failed.length) {
         console.error(failed.map((r) => r.reason));
