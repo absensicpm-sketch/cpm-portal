@@ -131,6 +131,9 @@
     import {
       getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getFirestore, collection, getDocs, query, where, doc, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAJDx_jjP8zVUPWCR28wjTR1r73w5Fc-zU",
@@ -307,9 +310,6 @@ async function loadYellowQueue() {
         alert("Sudah login, tapi gagal baca users: " + err.message);
       }
     });
-    import {
-  getFirestore, collection, getDocs, query, where, doc, updateDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
   </script>
 </body>
 </html>
