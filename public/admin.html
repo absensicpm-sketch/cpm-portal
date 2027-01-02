@@ -1,1 +1,287 @@
+<!-- Panel Tahap 2: Approval Zona Kuning, Pengganti Harian & Reset PIN -->
+<section id="tab-approval" class="cpm-panel" data-role-view="approval">
+  <div class="panel-head">
+    <h2>Approval Absensi Zona Kuning</h2>
+    <div class="filters">
+      <select id="filter-yellow-division">
+        <option value="all">Semua Divisi</option>
+        <option value="cleaning">Cleaning</option>
+        <option value="security">Security</option>
+      </select>
+      <input type="date" id="filter-yellow-date" />
+    </div>
+  </div>
+  <div id="yellow-alert-banner" class="info-note"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>NIK & Nama</th>
+          <th>Divisi / Area</th>
+          <th>Jarak & Alasan</th>
+          <th>Frekuensi</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="yellow-queue-body"></tbody>
+    </table>
+  </div>
+</section>
 
+<section id="tab-replacement" class="cpm-panel" data-role-view="replacement">
+  <div class="panel-head">
+    <h2>Penugasan Pengganti Harian (Pusat)</h2>
+  </div>
+  <form id="replacement-form" class="grid-form">
+    <input type="date" id="rep-date" required />
+    <select id="rep-shift" required>
+      <option value="Pagi">Shift Pagi</option>
+      <option value="Siang">Shift Siang</option>
+      <option value="Malam">Shift Malam</option>
+    </select>
+    <select id="rep-division" required>
+      <option value="cleaning">Cleaning</option>
+      <option value="security">Security</option>
+    </select>
+    <input type="text" id="rep-area" placeholder="Client / Area Tujuan" required />
+    <input type="text" id="rep-replaced-nik" placeholder="NIK Staf Digantikan" required />
+    <input type="text" id="rep-replacement-nik" placeholder="NIK Pengganti (atau kosongkan jika darurat)" />
+    <input type="text" id="rep-temp-label" placeholder="Label Darurat Non-NIK (opsional)" />
+    <button type="submit" class="btn-primary">Simpan Penugasan</button>
+  </form>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tanggal / Shift</th>
+          <th>Divisi & Area</th>
+          <th>Digantikan</th>
+          <th>Petugas Pengganti</th>
+          <th>Dibuat Oleh</th>
+        </tr>
+      </thead>
+      <tbody id="replacement-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tab-users" class="cpm-panel" data-role-view="users">
+  <div class="panel-head">
+    <h2>Kelola Akun & Reset PIN Staf</h2>
+    <input type="search" id="search-staff" placeholder="Cari NIK atau nama..." />
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>NIK</th>
+          <th>Nama</th>
+          <th>Divisi</th>
+          <th>Area</th>
+          <th>Status</th>
+          <th>Aksi Reset PIN</th>
+        </tr>
+      </thead>
+      <tbody id="staff-reset-body"></tbody>
+    </table>
+  </div>
+</section>
+
+const CPM_STAGE2 = {
+  // Ganti dengan session user aktif dari login Tahap 1
+  currentUser: window.CPM_SESSION || {
+    nik: "000000",
+    name: "Admin Uji",
+    role: "admin_hq" // admin_hq | ops_cleaning | ops_security | hrd_manager
+  },
+
+  canApproveDivision(division) {
+    const r = this.currentUser.role;
+    if (r === "ops_cleaning") return division === "cleaning";
+    if (r === "ops_security") return division === "security";
+    return false; // admin_hq & hrd_manager mode pantau sesuai kesepakatan
+  },
+
+  canManageReplacement(division) {
+    const r = this.currentUser.role;
+    if (r === "admin_hq") return true;
+    if (r === "ops_cleaning") return division === "cleaning";
+    if (r === "ops_security") return division === "security";
+    return false; // hrd_manager lihat rekap
+  },
+
+  canResetPin(division) {
+    const r = this.currentUser.role;
+    if (r === "admin_hq" || r === "hrd_manager") return true;
+    if (r === "ops_cleaning") return division === "cleaning";
+    if (r === "ops_security") return division === "security";
+    return false;
+  },
+
+  applyRoleLocks() {
+    const r = this.currentUser.role;
+    const divSelect = document.getElementById("filter-yellow-division");
+    const repDiv = document.getElementById("rep-division");
+    const repForm = document.getElementById("replacement-form");
+
+    if (r === "ops_cleaning") {
+      divSelect.value = "cleaning";
+      divSelect.disabled = true;
+      repDiv.value = "cleaning";
+      repDiv.disabled = true;
+    } else if (r === "ops_security") {
+      divSelect.value = "security";
+      divSelect.disabled = true;
+      repDiv.value = "security";
+      repDiv.disabled = true;
+    }
+
+    if (r === "hrd_manager") {
+      repForm.querySelector("button[type='submit']").disabled = true;
+      repForm.insertAdjacentHTML(
+        "beforeend",
+        `<p class="muted">Mode HRD: hanya melihat rekap penugasan pengganti.</p>`
+      );
+    }
+  },
+
+  renderYellowQueue(items = []) {
+    const tbody = document.getElementById("yellow-queue-body");
+    const banner = document.getElementById("yellow-alert-banner");
+    const r = this.currentUser.role;
+
+    banner.textContent =
+      r === "admin_hq" || r === "hrd_manager"
+        ? "Mode pantau: persetujuan Zona Kuning dilakukan oleh Kepala Ops sesuai divisi."
+        : "Anda dapat menyetujui atau menolak antrean Zona Kuning untuk divisi Anda.";
+
+    tbody.innerHTML = items.map((row) => {
+      const allowed = this.canApproveDivision(row.division);
+      const watchBadge = (row.yellowCount || 0) >= 3
+        ? ` <span class="badge-warn">Pengawasan Khusus (${row.yellowCount}x)</span>`
+        : ` (${row.yellowCount || 1}x)`;
+
+      return `
+        <tr>
+          <td>${row.time || "-"}</td>
+          <td><strong>${row.nik}</strong> - ${row.name}</td>
+          <td>${row.division} / ${row.area}</td>
+          <td>${row.distance || "-"}m — ${row.reason || "-"}</td>
+          <td>${watchBadge}</td>
+          <td>${row.approvalStatus || "pending"}</td>
+          <td>
+            ${allowed ? `
+              <button onclick="CPM_STAGE2.decideYellow('${row.id}', 'approved')">Setujui</button>
+              <button onclick="CPM_STAGE2.decideYellow('${row.id}', 'rejected')">Tolak</button>
+            ` : `<span>-</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  },
+
+  async decideYellow(docId, decision) {
+    const note = prompt(
+      decision === "approved"
+        ? "Catatan persetujuan (opsional):"
+        : "Alasan penolakan (wajib diisi):"
+    );
+    if (decision === "rejected" && !note) {
+      alert("Alasan penolakan wajib diisi.");
+      return;
+    }
+    const payload = {
+      approvalStatus: decision,
+      approvalNote: note || "",
+      approvedByNik: this.currentUser.nik,
+      approvedByRole: this.currentUser.role,
+      approvedAt: new Date().toISOString()
+    };
+    // Hubungkan ke updateDoc / endpoint backend Anda:
+    // await updateAttendanceYellow(docId, payload);
+    console.log("Approval tersimpan:", docId, payload);
+    alert(`Status diperbarui menjadi: ${decision}`);
+  },
+
+  bindReplacementForm(onSave) {
+    const form = document.getElementById("replacement-form");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const division = document.getElementById("rep-division").value;
+      if (!this.canManageReplacement(division)) {
+        alert("Role Anda tidak berwenang membuat penugasan untuk divisi ini.");
+        return;
+      }
+      const record = {
+        date: document.getElementById("rep-date").value,
+        shift: document.getElementById("rep-shift").value,
+        division,
+        area: document.getElementById("rep-area").value.trim(),
+        replacedNik: document.getElementById("rep-replaced-nik").value.trim(),
+        replacementNik: document.getElementById("rep-replacement-nik").value.trim() || null,
+        tempLabel: document.getElementById("rep-temp-label").value.trim() || null,
+        assignedByNik: this.currentUser.nik,
+        assignedByRole: this.currentUser.role,
+        createdAt: new Date().toISOString()
+      };
+      if (!record.replacementNik && !record.tempLabel) {
+        alert("Isi NIK Pengganti atau Label Darurat Non-NIK.");
+        return;
+      }
+      if (typeof onSave === "function") await onSave(record);
+      console.log("Penugasan pengganti:", record);
+      form.reset();
+      this.applyRoleLocks();
+    });
+  },
+
+  renderStaffReset(staffList = []) {
+    const tbody = document.getElementById("staff-reset-body");
+    tbody.innerHTML = staffList.map((s) => {
+      const canReset = this.canResetPin(s.division);
+      return `
+        <tr>
+          <td>${s.nik}</td>
+          <td>${s.name}</td>
+          <td>${s.division}</td>
+          <td>${s.area}</td>
+          <td>${s.status || "active"}</td>
+          <td>
+            ${canReset
+              ? `<button onclick="CPM_STAGE2.resetPin('${s.nik}', '${s.division}')">Reset PIN</button>`
+              : `<span>-</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  },
+
+  async resetPin(nik, division) {
+    if (!this.canResetPin(division)) {
+      alert("Anda tidak memiliki hak reset PIN untuk divisi ini.");
+      return;
+    }
+    const newPin = prompt(`Masukkan PIN sementara baru (4-6 digit) untuk NIK ${nik}:`);
+    if (!newPin || !/^\d{4,6}$/.test(newPin)) {
+      alert("PIN harus 4-6 angka.");
+      return;
+    }
+    const audit = {
+      nik,
+      mustChangePin: true,
+      resetByNik: this.currentUser.nik,
+      resetByRole: this.currentUser.role,
+      resetAt: new Date().toISOString()
+    };
+    // Hubungkan ke update user PIN di Firebase / Apps Script Anda
+    console.log("Reset PIN & audit:", audit);
+    alert(`PIN sementara untuk NIK ${nik} berhasil dicatat (wajib ganti saat login).`);
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  CPM_STAGE2.applyRoleLocks();
+  CPM_STAGE2.bindReplacementForm();
+});
