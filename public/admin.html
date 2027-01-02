@@ -121,118 +121,25 @@
 
   <footer>https://portal.cpm.my.id</footer>
 
-  <script>
-    const SAMPLE_YELLOW = [
-      { id: "y1", time: "07:05", nik: "CPM012", name: "Rudi", division: "cleaning", area: "Gedung A", distance: 85, reason: "GPS meleset di basement", yellowCount: 3, approvalStatus: "pending" },
-      { id: "y2", time: "07:12", nik: "CPM045", name: "Dedi", division: "security", area: "Pos Utama", distance: 60, reason: "Bantu cek gerbang luar", yellowCount: 1, approvalStatus: "pending" }
-    ];
-    const SAMPLE_STAFF = [
-      { nik: "CPM012", name: "Rudi", division: "cleaning", area: "Gedung A", status: "active" },
-      { nik: "CPM045", name: "Dedi", division: "security", area: "Pos Utama", status: "active" }
-    ];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, doc, updateDoc, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    const CPM_STAGE2 = {
-      currentUser: { nik: "000000", name: "Admin Uji", role: "admin_hq" },
-      canApproveDivision(div) { return (this.currentUser.role === "ops_cleaning" && div === "cleaning") || (this.currentUser.role === "ops_security" && div === "security"); },
-      canManageReplacement(div) { const r = this.currentUser.role; return r === "admin_hq" || (r === "ops_cleaning" && div === "cleaning") || (r === "ops_security" && div === "security"); },
-      canResetPin(div) { const r = this.currentUser.role; return r === "admin_hq" || r === "hrd_manager" || (r === "ops_cleaning" && div === "cleaning") || (r === "ops_security" && div === "security"); },
-      applyRoleLocks() {
-        const r = this.currentUser.role;
-        const divSelect = document.getElementById("filter-yellow-division");
-        const repDiv = document.getElementById("rep-division");
-        const repForm = document.getElementById("replacement-form");
-        const submitBtn = repForm.querySelector("button[type='submit']");
-        divSelect.disabled = false; repDiv.disabled = false; submitBtn.disabled = false;
-        repForm.querySelectorAll(".hrd-note").forEach((el) => el.remove());
-
-        if (r === "ops_cleaning") { divSelect.value = "cleaning"; divSelect.disabled = true; repDiv.value = "cleaning"; repDiv.disabled = true; }
-        else if (r === "ops_security") { divSelect.value = "security"; divSelect.disabled = true; repDiv.value = "security"; repDiv.disabled = true; }
-        else { divSelect.value = "all"; }
-
-        if (r === "hrd_manager") {
-          submitBtn.disabled = true;
-          repForm.insertAdjacentHTML("beforeend", '<p class="muted hrd-note">Mode HRD: hanya melihat rekap penugasan pengganti.</p>');
-        }
-      },
-      renderYellowQueue(items = SAMPLE_YELLOW) {
-        const r = this.currentUser.role;
-        const filterDiv = document.getElementById("filter-yellow-division").value;
-        document.getElementById("yellow-alert-banner").textContent =
-          (r === "admin_hq" || r === "hrd_manager")
-            ? "Mode pantau: persetujuan Zona Kuning dilakukan oleh Kepala Ops sesuai divisi."
-            : "Anda dapat menyetujui atau menolak antrean Zona Kuning untuk divisi Anda.";
-
-        const rows = items.filter((row) => filterDiv === "all" || row.division === filterDiv);
-        document.getElementById("yellow-queue-body").innerHTML = rows.map((row) => {
-          const allowed = this.canApproveDivision(row.division);
-          const freq = (row.yellowCount || 0) >= 3
-            ? `<span class="badge-warn">Pengawasan Khusus (${row.yellowCount}x)</span>`
-            : `${row.yellowCount || 1}x`;
-          return `<tr>
-            <td>${row.time}</td><td><strong>${row.nik}</strong> - ${row.name}</td>
-            <td>${row.division} / ${row.area}</td><td>${row.distance}m — ${row.reason}</td>
-            <td>${freq}</td><td>${row.approvalStatus}</td>
-            <td>${allowed ? `<button onclick="CPM_STAGE2.decideYellow('${row.id}','approved')">Setujui</button> <button onclick="CPM_STAGE2.decideYellow('${row.id}','rejected')">Tolak</button>` : "-"}</td>
-          </tr>`;
-        }).join("");
-      },
-      decideYellow(docId, decision) {
-        const note = prompt(decision === "approved" ? "Catatan persetujuan (opsional):" : "Alasan penolakan (wajib):");
-        if (decision === "rejected" && !note) return alert("Alasan penolakan wajib diisi.");
-        const item = SAMPLE_YELLOW.find((x) => x.id === docId);
-        if (item) item.approvalStatus = decision;
-        this.renderYellowQueue();
-      },
-      renderStaffReset(list = SAMPLE_STAFF) {
-        const q = (document.getElementById("search-staff").value || "").toLowerCase();
-        const rows = list.filter((s) => !q || s.nik.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
-        document.getElementById("staff-reset-body").innerHTML = rows.map((s) => `<tr>
-          <td>${s.nik}</td><td>${s.name}</td><td>${s.division}</td><td>${s.area}</td><td>${s.status}</td>
-          <td>${this.canResetPin(s.division) ? `<button onclick="CPM_STAGE2.resetPin('${s.nik}','${s.division}')">Reset PIN</button>` : "-"}</td>
-        </tr>`).join("");
-      },
-      resetPin(nik, division) {
-        if (!this.canResetPin(division)) return alert("Tidak ada hak reset PIN untuk divisi ini.");
-        const pin = prompt(`PIN sementara baru (4-6 angka) untuk ${nik}:`);
-        if (!pin || !/^\d{4,6}$/.test(pin)) return alert("PIN harus 4-6 angka.");
-        alert(`PIN sementara untuk ${nik} dicatat (wajib ganti saat login).`);
-      }
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJDx_jjP8zVUPWCR28wjTR1r73w5Fc-zU",
+      authDomain: "cpm-management-system.firebaseapp.com",
+      projectId: "cpm-management-system",
+      storageBucket: "cpm-management-system.firebasestorage.app",
+      messagingSenderId: "589950401098",
+      appId: "1:589950401098:web:2d379edf9c1d4ab06d44b3",
+      measurementId: "G-JKWEBK4CYT"
     };
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const roleSelect = document.getElementById("demo-role");
-      roleSelect.addEventListener("change", () => {
-        CPM_STAGE2.currentUser.role = roleSelect.value;
-        CPM_STAGE2.applyRoleLocks();
-        CPM_STAGE2.renderYellowQueue();
-        CPM_STAGE2.renderStaffReset();
-      });
-      document.getElementById("filter-yellow-division").addEventListener("change", () => CPM_STAGE2.renderYellowQueue());
-      document.getElementById("search-staff").addEventListener("input", () => CPM_STAGE2.renderStaffReset());
-      document.getElementById("replacement-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const div = document.getElementById("rep-division").value;
-        if (!CPM_STAGE2.canManageReplacement(div)) return alert("Role tidak berwenang.");
-        const rec = {
-          date: document.getElementById("rep-date").value,
-          shift: document.getElementById("rep-shift").value,
-          div,
-          area: document.getElementById("rep-area").value,
-          repFor: document.getElementById("rep-replaced-nik").value,
-          repBy: document.getElementById("rep-replacement-nik").value || document.getElementById("rep-temp-label").value
-        };
-        if (!rec.repBy) return alert("Isi NIK Pengganti atau Label Darurat.");
-        document.getElementById("replacement-body").insertAdjacentHTML("afterbegin", `<tr>
-          <td>${rec.date} / ${rec.shift}</td><td>${rec.div} / ${rec.area}</td><td>${rec.repFor}</td>
-          <td>${rec.repBy}</td><td>${CPM_STAGE2.currentUser.role}</td>
-        </tr>`);
-        e.target.reset();
-        CPM_STAGE2.applyRoleLocks();
-      });
-      CPM_STAGE2.applyRoleLocks();
-      CPM_STAGE2.renderYellowQueue();
-      CPM_STAGE2.renderStaffReset();
-    });
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    console.log("Firestore terhubung:", app.options.projectId);
   </script>
 </body>
 </html>
