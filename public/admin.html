@@ -124,7 +124,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
-      getFirestore, collection, getDocs, doc, updateDoc, addDoc, serverTimestamp
+      getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -140,6 +140,70 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     console.log("Firestore terhubung:", app.options.projectId);
+
+    let staffRows = [];
+
+    function getRole() {
+      return document.getElementById("demo-role")?.value || "admin_hq";
+    }
+
+    function canResetPin(div) {
+      const r = getRole();
+      if (r === "admin_hq" || r === "hrd_manager") return true;
+      if (r === "ops_cleaning") return div === "cleaning";
+      if (r === "ops_security") return div === "security";
+      return false;
+    }
+
+    function renderStaff() {
+      const q = (document.getElementById("search-staff")?.value || "").toLowerCase();
+      const tbody = document.getElementById("staff-reset-body");
+      const filtered = staffRows.filter((s) =>
+        !q || String(s.nik || "").toLowerCase().includes(q) || String(s.nama || "").toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = filtered.map((s) => {
+        const div = String(s.divisi || s.role || "").toLowerCase();
+        const aktif = s.status_aktif === false ? "nonaktif" : "active";
+        return `<tr>
+          <td>${s.nik || "-"}</td>
+          <td>${s.nama || "-"}</td>
+          <td>${div || "-"}</td>
+          <td>${s.area || s.areaId || "-"}</td>
+          <td>${aktif}</td>
+          <td>${canResetPin(div) ? `<button data-uid="${s.uid}" data-nik="${s.nik || ""}" class="btn-reset-pin">Reset PIN</button>` : "-"}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".btn-reset-pin").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.uid;
+          const nik = btn.dataset.nik;
+          const pin = prompt(`Set flag wajib ganti PIN (ketik 123456 atau PIN catatan) untuk NIK ${nik}:`);
+          if (!pin) return;
+          await updateDoc(doc(db, "users", uid), {
+            mustChangePin: true,
+            pinResetNote: pin,
+            pinResetByRole: getRole(),
+            pinResetAt: serverTimestamp()
+          });
+          alert(`Flag reset PIN untuk ${nik} tersimpan di Firestore.`);
+        });
+      });
+    }
+
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      staffRows = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+      renderStaff();
+    }
+
+    document.getElementById("demo-role")?.addEventListener("change", renderStaff);
+    document.getElementById("search-staff")?.addEventListener("input", renderStaff);
+    loadUsers().catch((err) => {
+      console.error(err);
+      alert("Gagal baca koleksi users (cek Firestore Rules).");
+    });
   </script>
 </body>
 </html>
