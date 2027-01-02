@@ -262,8 +262,8 @@
               <button type="button" id="btn-mode-swap" data-shift-mode="SHIFT_SWAP" class="shift-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Tukar Shift</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-ot="OT_IN" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">Lembur Masuk</button>
-              <button type="button" data-ot="OT_OUT" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Lembur Pulang</button>
+              <button type="button" data-ot-slot="IN" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white">Lembur Masuk</button>
+              <button type="button" data-ot-slot="OUT" class="ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">Lembur Pulang</button>
             </div>
             <input id="att-overtime-note" type="text" placeholder="Contoh: Perintah lembur dari atasan" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
           </div>
@@ -659,7 +659,7 @@
     let currentAssignmentLabels = { clientLabel: "-", areaLabel: "-" };
     let masterLoaded = false, isLoggingOut = false;
 
-    let selectedAttType = "IN", selectedOvertimeType = "OT_IN", selectedShiftMode = "OVERTIME", isOvertimeMode = false;
+    let selectedAttType = "IN", selectedOvertimeSlot = "IN", selectedShiftMode = "OVERTIME", isOvertimeMode = false;
     let attendanceShiftState = { isComplete: false, hasOpenIn: false, openInDoc: null, openOtInDoc: null, dayPair: null, cooldownRemainingMs: 0 };
     let cachedAttendanceLogs = [];
     const expandedDays = new Set();
@@ -706,9 +706,19 @@
     const escapeHtml = (str) => String(str || "")
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-    const formatAttTypeLabel = (type) => {
-      const map = { IN: "Masuk", OUT: "Pulang", OT_IN: "Lembur Masuk", OT_OUT: "Lembur Pulang" };
-      return map[String(type || "").toUpperCase()] || (type || "-");
+    const resolveSpecialAttType = (shiftMode, slot) => {
+      const s = String(slot || "IN").toUpperCase() === "OUT" ? "OUT" : "IN";
+      return shiftMode === "SHIFT_SWAP" ? `SWAP_${s}` : `OT_${s}`;
+    };
+
+    const formatAttTypeLabel = (type, shiftMode = null) => {
+      const t = String(type || "").toUpperCase();
+      if (t === "SWAP_IN") return "Tukar Shift Masuk";
+      if (t === "SWAP_OUT") return "Tukar Shift Pulang";
+      if (t === "OT_IN") return shiftMode === "SHIFT_SWAP" ? "Tukar Shift Masuk" : "Lembur Masuk";
+      if (t === "OT_OUT") return shiftMode === "SHIFT_SWAP" ? "Tukar Shift Pulang" : "Lembur Pulang";
+      const map = { IN: "Masuk", OUT: "Pulang" };
+      return map[t] || (type || "-");
     };
 
     function closeAllCustomDropdowns(exceptId = null) {
@@ -1763,8 +1773,8 @@
           <div><b>Penerima Akhir:</b> ${escapeHtml(draft.receiver)}</div>
         `;
         extraBox.classList.remove("hidden");
-      } else if (draft.kind === "attendance" && draft.isOvertime) {
-        const modeLabel = draft.shiftMode === "SHIFT_SWAP" ? "Tukar Shift" : "Lembur";
+      } else if (draft.kind === "attendance" && (draft.isOvertime || draft.shiftMode === "SHIFT_SWAP")) {
+        const modeLabel = draft.shiftMode === "SHIFT_SWAP" ? "Tukar Shift (Non-Lembur)" : "Lembur (Terhitung Lembur)";
         extraBox.innerHTML = `
           <div><b>Mode:</b> ${escapeHtml(modeLabel)}</div>
           <div><b>Keterangan:</b> ${escapeHtml(draft.overtimeNote || "-")}</div>
@@ -1786,20 +1796,23 @@
           setBanner("att-banner", "warn", selectedShiftMode === "SHIFT_SWAP" ? "Wajib isi keterangan tukar shift." : "Wajib isi keterangan lembur.");
           return;
         }
-        const typeToSend = isOvertimeMode ? selectedOvertimeType : selectedAttType;
+        const isSwap = isOvertimeMode && selectedShiftMode === "SHIFT_SWAP";
+        const countsAsOvertime = isOvertimeMode && !isSwap;
+        const typeToSend = isOvertimeMode ? resolveSpecialAttType(selectedShiftMode, selectedOvertimeSlot) : selectedAttType;
         const replaceOpenIn = !isOvertimeMode && typeToSend === "IN" && attendanceShiftState.hasOpenIn;
         if (replaceOpenIn && !confirm("Absen masuk lama akan digantikan (maksimal 1 kali ulang). Lanjutkan?")) return;
         const now = new Date(), photoDataUrl = await capturePhotoWithWatermark("attendance", "user", now);
         pendingDraft = {
           kind: "attendance", now, photoDataUrl, reason,
           type: typeToSend,
-          isOvertime: isOvertimeMode,
+          isOvertime: countsAsOvertime,
+          countsAsOvertime,
           shiftMode: isOvertimeMode ? selectedShiftMode : null,
           overtimeNote: isOvertimeMode ? overtimeNote : null,
           replaceOpenIn, nama: currentProfile.nama, nik: currentProfile.nik,
           timeStr: now.toLocaleString("id-ID", { hour12: false })
         };
-        openConfirmModalUI("Ringkasan Absensi", formatAttTypeLabel(typeToSend).toUpperCase(), pendingDraft);
+        openConfirmModalUI("Ringkasan Absensi", formatAttTypeLabel(typeToSend, pendingDraft.shiftMode).toUpperCase(), pendingDraft);
       } catch (e) { setBanner("att-banner", "err", e.message); }
     });
 
@@ -1871,12 +1884,13 @@
           badge = "APEL SHIFT TERSIMPAN"; msg = `Serah terima ${d.fromShift} ke ${d.toShift} berhasil disimpan.`; openSec = true;
         } else {
           const up = await uploadPhotoToDrive("Absensi", d.photoDataUrl, `ABS_${d.type}_${d.nik}_${Date.now()}.jpg`);
+          const isSpecial = Boolean(d.shiftMode);
           const ref = await addDoc(collection(db, "attendance_logs"), {
             uid: currentUser.uid, nik: d.nik, nama: d.nama, role: currentProfile.role || "cleaning",
             areaName: currentAssignmentLabels.areaLabel, locationLabel: gpsState.locationLabel,
-            type: d.type, isOvertime: Boolean(d.isOvertime), shiftMode: d.shiftMode || null,
-            overtimeNote: d.overtimeNote || null, superseded: false, zone: gpsState.zone,
-            approvalStatus: d.isOvertime ? "PENDING" : gpsState.approvalStatus,
+            type: d.type, isOvertime: Boolean(d.isOvertime), countsAsOvertime: Boolean(d.countsAsOvertime),
+            shiftMode: d.shiftMode || null, overtimeNote: d.overtimeNote || null, superseded: false,
+            zone: gpsState.zone, approvalStatus: isSpecial ? "PENDING" : gpsState.approvalStatus,
             outOfRadiusReason: d.reason || null, photoFileId: up.fileId || null,
             photoThumbUrl: up.thumbUrl || null, photoViewUrl: up.viewUrl || null,
             clientTimestamp: d.timeStr, createdAtMs: d.now.getTime(), createdAt: serverTimestamp()
@@ -1950,8 +1964,8 @@
         }
       }
 
-      const openOtIn = active.find((x) => x.type === "OT_IN" && toDateKey(getLogDate(x)) === todayKey) || null;
-      const openOtOut = active.find((x) => x.type === "OT_OUT" && toDateKey(getLogDate(x)) === todayKey) || null;
+      const openOtIn = active.find((x) => (x.type === "OT_IN" || x.type === "SWAP_IN") && toDateKey(getLogDate(x)) === todayKey) || null;
+      const openOtOut = active.find((x) => (x.type === "OT_OUT" || x.type === "SWAP_OUT") && toDateKey(getLogDate(x)) === todayKey) || null;
 
       attendanceShiftState = {
         isComplete,
@@ -1977,6 +1991,12 @@
       document.getElementById("btn-mode-swap").className = isSwap
         ? "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white"
         : "shift-mode-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300";
+
+      const btnIn = document.querySelector('.ot-type-btn[data-ot-slot="IN"]');
+      const btnOut = document.querySelector('.ot-type-btn[data-ot-slot="OUT"]');
+      if (btnIn) btnIn.textContent = isSwap ? "Tukar Shift Masuk" : "Lembur Masuk";
+      if (btnOut) btnOut.textContent = isSwap ? "Tukar Shift Pulang" : "Lembur Pulang";
+
       document.getElementById("att-overtime-note").placeholder = isSwap
         ? "Contoh: Tukar shift dengan Budi"
         : "Contoh: Perintah lembur dari atasan";
@@ -1993,7 +2013,7 @@
         const outTime = attendanceShiftState.dayPair?.outDoc ? formatShortTime(getLogDate(attendanceShiftState.dayPair.outDoc)) : "-";
         document.getElementById("overtime-summary-text").textContent = `Masuk ${inTime} • Pulang ${outTime}. Jeda reguler tersisa ${formatDuration(attendanceShiftState.cooldownRemainingMs)}.`;
         otBox.classList.remove("hidden");
-        selectedOvertimeType = attendanceShiftState.openOtInDoc && !attendanceShiftState.dayPair.otOutDoc ? "OT_OUT" : "OT_IN";
+        selectedOvertimeSlot = attendanceShiftState.openOtInDoc && !attendanceShiftState.dayPair.otOutDoc ? "OUT" : "IN";
         syncShiftModeUi();
         syncOvertimeButtons();
         submitBtn.textContent = "Pilih Mode Lembur / Tukar Shift di Atas";
@@ -2004,7 +2024,7 @@
       selectedAttType = attendanceShiftState.hasOpenIn ? "OUT" : "IN"; syncNormalAttButtons();
     }
     function syncNormalAttButtons() { document.querySelectorAll(".att-type-btn").forEach((b) => { if (!b.disabled) b.className = b.dataset.type === selectedAttType ? "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-[#E30613] text-white" : "att-type-btn py-2.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200"; }); }
-    function syncOvertimeButtons() { document.querySelectorAll(".ot-type-btn").forEach((b) => { b.className = b.dataset.ot === selectedOvertimeType ? "ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white" : "ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300"; }); }
+    function syncOvertimeButtons() { document.querySelectorAll(".ot-type-btn").forEach((b) => { b.className = b.dataset.otSlot === selectedOvertimeSlot ? "ot-type-btn py-2 rounded-lg text-xs font-bold bg-[#E30613] text-white" : "ot-type-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300"; }); }
 
     function syncPeriodButtonLabel(selectedKey) {
       const periods = getRecentPeriods(3), idx = Math.max(0, periods.findIndex((p) => p.key === selectedKey)), parts = getCpmPeriodParts((periods[idx] || periods[0]).key);
@@ -2042,7 +2062,8 @@
         const dayStatus = isComplete ? "LENGKAP" : (inLog ? "BELUM PULANG" : "LOG");
         const stList = sorted.map((l) => l.approvalStatus || "PENDING");
         const overallStatus = stList.includes("REJECTED") ? "REJECTED" : (stList.includes("PENDING") ? "PENDING" : "APPROVED");
-        const hasOt = sorted.some((l) => l.isOvertime || String(l.type || "").startsWith("OT_"));
+        const hasOt = sorted.some((l) => l.countsAsOvertime === true || (l.isOvertime && l.shiftMode !== "SHIFT_SWAP") || String(l.type || "").startsWith("OT_"));
+        const hasSwap = sorted.some((l) => l.shiftMode === "SHIFT_SWAP" || String(l.type || "").startsWith("SWAP_"));
         return `
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
             <button type="button" data-toggle-day="${k}" class="w-full text-left flex items-center justify-between gap-2">
@@ -2051,7 +2072,8 @@
                   <span class="font-bold text-slate-900">${formatShortDate(g.date)}</span>
                   <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isComplete ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}">${dayStatus}</span>
                   ${approvalBadgeHtml(overallStatus)}
-                  ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur / Tukar Shift</span>` : ""}
+                  ${hasOt ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Lembur</span>` : ""}
+                  ${hasSwap ? `<span class="px-2 py-0.5 rounded bg-cyan-100 text-cyan-900 text-[10px] font-bold">Tukar Shift</span>` : ""}
                 </div>
                 <div class="text-[11px] text-slate-700 mt-1">Masuk <b>${inLog ? formatShortTime(getLogDate(inLog)) : "-"}</b> • Pulang <b>${outLog ? formatShortTime(getLogDate(outLog)) : "-"}</b></div>
               </div>
@@ -2061,8 +2083,8 @@
               <div class="border-t border-slate-200 pt-2 space-y-2">
                 ${sorted.map((l) => {
                   const urls = getPhotoCandidates(l, false);
-                  const typeLabel = formatAttTypeLabel(l.type);
-                  const modeLabel = l.shiftMode === "SHIFT_SWAP" ? "Tukar Shift" : (l.isOvertime ? "Lembur" : "");
+                  const typeLabel = formatAttTypeLabel(l.type, l.shiftMode);
+                  const modeLabel = l.shiftMode === "SHIFT_SWAP" ? "Tukar Shift (Non-Lembur)" : (l.isOvertime || String(l.type || "").startsWith("OT_") ? "Lembur" : "");
                   return `
                     <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
                       <div class="flex items-center justify-between gap-2">
@@ -2131,9 +2153,9 @@
       document.getElementById("hist-tab-rep").className = "py-1.5 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm";
       document.getElementById("hist-tab-att").className = "py-1.5 rounded-md text-xs font-semibold text-slate-600";
     });
-    document.getElementById("btn-toggle-overtime").addEventListener("click", () => { isOvertimeMode = true; syncShiftModeUi(); document.getElementById("overtime-form").classList.remove("hidden"); document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED"; });
+    document.getElementById("btn-toggle-overtime").addEventListener("click", () => { isOvertimeMode = true; syncShiftModeUi(); syncOvertimeButtons(); document.getElementById("overtime-form").classList.remove("hidden"); document.getElementById("btn-submit-attendance").disabled = !gpsState.ok || gpsState.zone === "RED"; });
     document.querySelectorAll(".shift-mode-btn").forEach((b) => b.addEventListener("click", () => { selectedShiftMode = b.dataset.shiftMode; syncShiftModeUi(); }));
-    document.querySelectorAll(".ot-type-btn").forEach((b) => b.addEventListener("click", () => { selectedOvertimeType = b.dataset.ot; syncOvertimeButtons(); }));
+    document.querySelectorAll(".ot-type-btn").forEach((b) => b.addEventListener("click", () => { selectedOvertimeSlot = b.dataset.otSlot; syncOvertimeButtons(); }));
     document.querySelectorAll(".att-type-btn").forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { selectedAttType = b.dataset.type; syncNormalAttButtons(); } }));
     document.getElementById("btn-refresh-gps").addEventListener("click", refreshGps);
     document.getElementById("btn-toggle-rep-camera").addEventListener("click", async () => { repFacingMode = repFacingMode === "environment" ? "user" : "environment"; await startCamera("report", repFacingMode); });
