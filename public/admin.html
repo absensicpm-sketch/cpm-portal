@@ -131,6 +131,9 @@
     import {
       getFirestore, collection, getDocs, query, where, doc, updateDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getFirestore, collection, getDocs, addDoc, query, where, orderBy, doc, updateDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAJDx_jjP8zVUPWCR28wjTR1r73w5Fc-zU",
@@ -149,6 +152,47 @@
 
     let staffRows = [];
     let yellowRows = [];
+    let replacementRows = [];
+
+function renderReplacements() {
+  const tbody = document.getElementById("replacement-body");
+  if (!tbody) return;
+  tbody.innerHTML = replacementRows.map((r) => `<tr>
+    <td>${r.date || "-"} / ${r.shift || "-"}</td>
+    <td>${r.division || "-"} / ${r.area || "-"}</td>
+    <td>${r.replacedNik || "-"}</td>
+    <td>${r.replacementNik || r.emergencyLabel || "-"}</td>
+    <td>${r.createdByEmail || getRole()}</td>
+  </tr>`).join("");
+}
+
+async function loadReplacements() {
+  const snap = await getDocs(query(collection(db, "daily_replacements"), orderBy("createdAt", "desc")));
+  replacementRows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  renderReplacements();
+}
+
+document.getElementById("form-replacement")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const date = document.getElementById("rep-date")?.value || "";
+  const shift = document.getElementById("rep-shift")?.value || "";
+  const division = document.getElementById("rep-division")?.value || "";
+  const area = document.getElementById("rep-area")?.value.trim() || "";
+  const replacedNik = document.getElementById("rep-target-nik")?.value.trim() || "";
+  const replacementNik = document.getElementById("rep-backup-nik")?.value.trim() || "";
+  const emergencyLabel = document.getElementById("rep-emergency-label")?.value.trim() || "";
+  if (!date || !area || !replacedNik) return alert("Lengkapi tanggal, area, dan NIK staf digantikan.");
+
+  await addDoc(collection(db, "daily_replacements"), {
+    date, shift, division, area, replacedNik, replacementNik, emergencyLabel,
+    createdByUid: auth.currentUser?.uid || "",
+    createdByEmail: auth.currentUser?.email || "",
+    createdByRole: getRole(),
+    createdAt: serverTimestamp()
+  });
+  e.target.reset();
+  await loadReplacements();
+});
 
     function getRole() {
       return document.getElementById("demo-role")?.value || "admin_hq";
@@ -310,7 +354,7 @@
         return;
       }
       try {
-        await Promise.all([loadUsers(), loadYellowQueue()]);
+        await Promise.all([loadUsers(), loadYellowQueue(), loadReplacements()]);
       } catch (err) {
         console.error(err);
         alert("Sudah login, tapi gagal baca data: " + err.message);
